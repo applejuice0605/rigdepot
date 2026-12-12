@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Rigdepot Authors
+id: deepseek-harness
+name: DeepSeek Harness
+detect:
+  bins: [dsh]
+  dirs: ["{config}"]
+  version: { run: [dsh, --version], match: '(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)' }
+roots:
+  config: { env: DSH_HOME, default: "~/.dsh" }
+  agents: { env: DSH_AGENTS_HOME, default: "~/.agents" }
+verified:
+  version: "0.2.2-rc.5"
+  os: [darwin]
+  at: "2026-12-06"
+  how: >-
+    Used the installed DeepSeek Harness filesystem provider with an isolated DSH home.
+    It discovered the published skill under skills/rgd-stlc-shared and read its body.
+skills: { dir: "{config}/skills", layout: dir }
+alsoReads:
+  - { kind: skill, dir: "{agents}/skills" }

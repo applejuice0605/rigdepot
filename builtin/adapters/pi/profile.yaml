@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Rigdepot Authors
+id: pi
+name: Pi
+detect:
+  bins: [pi]
+  dirs: ["{config}"]
+  version: { run: [pi, --version], match: '(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)' }
+roots:
+  config: { env: PI_CODING_AGENT_DIR, default: "~/.pi/agent" }
+verified:
+  version: "1.5.2"
+  os: [darwin]
+  at: "2026-12-06"
+  how: >-
+    Used the installed Pi loader with an isolated agent directory and default discovery.
+    It found the published skill in skills/rgd-stlc-shared and resolved its resource base.
+skills: { dir: "{config}/skills", layout: dir }
