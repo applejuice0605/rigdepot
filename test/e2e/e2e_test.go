@@ -115,6 +115,9 @@ func (w *world) environment(bin string) []string {
 		"XDG_STATE_HOME":         filepath.Join(h, ".local", "state"),
 		"APPDATA":                filepath.Join(h, "AppData", "Roaming"),
 		"LOCALAPPDATA":           filepath.Join(h, "AppData", "Local"),
+		"PI_CODING_AGENT_DIR":    filepath.Join(h, ".pi", "agent"),
+		"DSH_HOME":               filepath.Join(h, ".dsh"),
+		"DSH_AGENTS_HOME":        filepath.Join(h, ".agents"),
 		"PATH":                   bin + string(os.PathListSeparator) + os.Getenv("PATH"),
 		brand.EnvPrefix + "GIT":  testenv.NeedGit(w.t),
 		brand.EnvPrefix + "LANG": "en",
@@ -248,6 +251,8 @@ func skillDir(tool, code string) string {
 		return ".claude/skills/" + brand.Prefix + code
 	case "codex":
 		return ".agents/skills/" + brand.Prefix + code
+	case "pi":
+		return ".pi/agent/skills/" + brand.Prefix + code
 	}
 	panic(tool)
 }

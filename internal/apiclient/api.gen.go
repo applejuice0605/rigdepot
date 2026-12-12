@@ -5173,6 +5173,15 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/resources/{code}/draft/file (the `GetDraftFile` operationId).
 	GetDraftFile(ctx context.Context, code ResourceCode, params *GetDraftFileParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CreateSkillDraftWithBody Create the first draft of a local skill
+	//
+	// Creates a draft only when the resource code is unused. The check and draft creation are atomic. The operation never publishes or updates an existing resource.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/resources/{code}/draft/intake (the `CreateSkillDraft` operationId).
+	CreateSkillDraftWithBody(ctx context.Context, code ResourceCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// EnableResource Bring a disabled resource back
 	//
 	// Corresponds with POST /api/v1/resources/{code}/enable (the `EnableResource` operationId).
@@ -7635,6 +7644,25 @@ func (c *Client) GetDraftDiff(ctx context.Context, code ResourceCode, reqEditors
 // Corresponds with GET /api/v1/resources/{code}/draft/file (the `GetDraftFile` operationId).
 func (c *Client) GetDraftFile(ctx context.Context, code ResourceCode, params *GetDraftFileParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetDraftFileRequest(c.Server, code, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSkillDraftWithBody Create the first draft of a local skill
+//
+// Creates a draft only when the resource code is unused. The check and draft creation are atomic. The operation never publishes or updates an existing resource.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/resources/{code}/draft/intake (the `CreateSkillDraft` operationId).
+func (c *Client) CreateSkillDraftWithBody(ctx context.Context, code ResourceCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSkillDraftRequestWithBody(c.Server, code, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -12208,6 +12236,42 @@ func NewGetDraftFileRequest(server string, code ResourceCode, params *GetDraftFi
 	return req, nil
 }
 
+// NewCreateSkillDraftRequestWithBody constructs an http.Request for the CreateSkillDraft method, with any body, and a specified content type
+func NewCreateSkillDraftRequestWithBody(server string, code ResourceCode, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "code", code, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/resources/" + pathParam0 + "/draft/intake"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewEnableResourceRequest constructs an http.Request for the EnableResource method
 func NewEnableResourceRequest(server string, code ResourceCode, params *EnableResourceParams) (*http.Request, error) {
 	var err error
@@ -14656,6 +14720,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/resources/{code}/draft/file (the `GetDraftFile` operationId).
 	GetDraftFileWithResponse(ctx context.Context, code ResourceCode, params *GetDraftFileParams, reqEditors ...RequestEditorFn) (*GetDraftFileResponse, error)
+
+	// CreateSkillDraftWithBodyWithResponse Create the first draft of a local skill
+	//
+	// Creates a draft only when the resource code is unused. The check and draft creation are atomic. The operation never publishes or updates an existing resource.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/resources/{code}/draft/intake (the `CreateSkillDraft` operationId).
+	CreateSkillDraftWithBodyWithResponse(ctx context.Context, code ResourceCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSkillDraftResponse, error)
 
 	// EnableResourceWithResponse Bring a disabled resource back
 	//
@@ -19130,6 +19203,68 @@ func (r GetDraftFileResponse) ContentType() string {
 	return ""
 }
 
+// CreateSkillDraftResponse201Headers the declared response headers of an HTTP 201 response for CreateSkillDraft
+type CreateSkillDraftResponse201Headers struct {
+	ETag *string
+}
+
+type CreateSkillDraftResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *Draft
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+	// Headers201 the parsed response headers for an HTTP 201 response
+	Headers201 *CreateSkillDraftResponse201Headers
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateSkillDraftResponse) GetJSON201() *Draft {
+	return r.JSON201
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CreateSkillDraftResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r CreateSkillDraftResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateSkillDraftResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateSkillDraftResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateSkillDraftResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateSkillDraftResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // EnableResourceResponse200Headers the declared response headers of an HTTP 200 response for EnableResource
 type EnableResourceResponse200Headers struct {
 	ETag *string
@@ -22505,6 +22640,21 @@ func (c *ClientWithResponses) GetDraftFileWithResponse(ctx context.Context, code
 		return nil, err
 	}
 	return ParseGetDraftFileResponse(rsp)
+}
+
+// CreateSkillDraftWithBodyWithResponse Create the first draft of a local skill
+//
+// Creates a draft only when the resource code is unused. The check and draft creation are atomic. The operation never publishes or updates an existing resource.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/resources/{code}/draft/intake (the `CreateSkillDraft` operationId).
+func (c *ClientWithResponses) CreateSkillDraftWithBodyWithResponse(ctx context.Context, code ResourceCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSkillDraftResponse, error) {
+	rsp, err := c.CreateSkillDraftWithBody(ctx, code, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSkillDraftResponse(rsp)
 }
 
 // EnableResourceWithResponse Bring a disabled resource back
@@ -26170,6 +26320,59 @@ func ParseGetDraftFileResponse(rsp *http.Response) (*GetDraftFileResponse, error
 		}
 		response.ApplicationproblemJSONDefault = &dest
 
+	}
+
+	return response, nil
+}
+
+// ParseCreateSkillDraftResponse parses an HTTP response from a CreateSkillDraftWithResponse call
+func ParseCreateSkillDraftResponse(rsp *http.Response) (*CreateSkillDraftResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateSkillDraftResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest Draft
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 201:
+		var headers CreateSkillDraftResponse201Headers
+		if values := rsp.Header.Values("ETag"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "ETag", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ETag = &value
+		}
+		response.Headers201 = &headers
 	}
 
 	return response, nil

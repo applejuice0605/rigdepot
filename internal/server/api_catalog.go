@@ -516,13 +516,7 @@ func (c *catalogAPI) UploadDraftBundle(ctx context.Context, req httpapi.UploadDr
 	if err != nil {
 		return nil, err
 	}
-	// The body is bounded before it is read (limitUploads); a body without a length that
-	// turns out larger stops here.
-	data, err := io.ReadAll(req.Body)
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
-		return nil, catalogError(ctx, catalog.ErrTooLarge)
-	}
+	data, err := readDraftBundle(ctx, req.Body)
 	if err != nil {
 		return nil, err
 	}
@@ -543,6 +537,41 @@ func (c *catalogAPI) UploadDraftBundle(ctx context.Context, req httpapi.UploadDr
 		return httpapi.UploadDraftBundle201JSONResponse{Body: body, Headers: httpapi.UploadDraftBundle201ResponseHeaders{ETag: &etag}}, nil
 	}
 	return httpapi.UploadDraftBundle200JSONResponse{Body: body, Headers: httpapi.UploadDraftBundle200ResponseHeaders{ETag: &etag}}, nil
+}
+
+func (c *catalogAPI) CreateSkillDraft(ctx context.Context, req httpapi.CreateSkillDraftRequestObject) (httpapi.CreateSkillDraftResponseObject, error) {
+	a, err := catalogCaller(ctx)
+	if err != nil {
+		return nil, err
+	}
+	data, err := readDraftBundle(ctx, req.Body)
+	if err != nil {
+		return nil, err
+	}
+	res, err := c.cat.CreateSkillDraft(ctx, a, req.Code, data)
+	if err != nil {
+		return nil, catalogError(ctx, err)
+	}
+	body, err := c.draft(ctx, res.Draft)
+	if err != nil {
+		return nil, err
+	}
+	etag := res.Draft.ETag()
+	return httpapi.CreateSkillDraft201JSONResponse{Body: body, Headers: httpapi.CreateSkillDraft201ResponseHeaders{ETag: &etag}}, nil
+}
+
+func readDraftBundle(ctx context.Context, body io.Reader) ([]byte, error) {
+	// The body is bounded before it is read (limitUploads); a body without a length that
+	// turns out larger stops here.
+	data, err := io.ReadAll(body)
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		return nil, catalogError(ctx, catalog.ErrTooLarge)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return data, nil
 }
 
 func (c *catalogAPI) DiscardDraft(ctx context.Context, req httpapi.DiscardDraftRequestObject) (httpapi.DiscardDraftResponseObject, error) {
@@ -990,7 +1019,7 @@ func acceptLanguages(ctx context.Context) []string {
 
 // isUpload reports whether the request uploads a resource's files.
 func isUpload(r *http.Request) bool {
-	return r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, "/api/v1/resources/") && strings.HasSuffix(r.URL.Path, "/draft/bundle")
+	return r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, "/api/v1/resources/") && (strings.HasSuffix(r.URL.Path, "/draft/bundle") || strings.HasSuffix(r.URL.Path, "/draft/intake"))
 }
 
 // limitUpload refuses an upload over limit bytes before reading it: by its Content-Length when

@@ -931,6 +931,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/resources/{code}/draft/intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Create the first draft of a local skill
+         * @description Creates a draft only when the resource code is unused. The check and draft creation are atomic. The operation never publishes or updates an existing resource.
+         */
+        put: operations["createSkillDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/resources/{code}/draft/file": {
         parameters: {
             query?: never;
@@ -5772,6 +5792,54 @@ export interface operations {
             };
             412: components["responses"]["PreconditionFailed"];
             428: components["responses"]["PreconditionRequired"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    createSkillDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: components["parameters"]["ResourceCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /** @example <zip archive> */
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description A new skill was created with a draft. */
+            201: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
+                };
+            };
+            /** @description The resource code is already in use. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "about:blank",
+                     *       "title": "Conflict",
+                     *       "status": 409,
+                     *       "code": "resource.code_taken",
+                     *       "detail": "The resource code is already in use.",
+                     *       "request_id": "01JDV6ZQ8M3K"
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

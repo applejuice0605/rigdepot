@@ -332,6 +332,10 @@ func (notImplemented) PutDraft(context.Context, httpapi.PutDraftRequestObject) (
 	return nil, httpapi.ErrNotImplemented
 }
 
+func (notImplemented) CreateSkillDraft(context.Context, httpapi.CreateSkillDraftRequestObject) (httpapi.CreateSkillDraftResponseObject, error) {
+	return nil, httpapi.ErrNotImplemented
+}
+
 func (notImplemented) UploadDraftBundle(context.Context, httpapi.UploadDraftBundleRequestObject) (httpapi.UploadDraftBundleResponseObject, error) {
 	return nil, httpapi.ErrNotImplemented
 }

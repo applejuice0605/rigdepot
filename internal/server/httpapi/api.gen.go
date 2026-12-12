@@ -4348,6 +4348,9 @@ type ServerInterface interface {
 	// GetDraftFile One file of the draft
 	// (GET /api/v1/resources/{code}/draft/file)
 	GetDraftFile(w http.ResponseWriter, r *http.Request, code ResourceCode, params GetDraftFileParams)
+	// CreateSkillDraft Create the first draft of a local skill
+	// (PUT /api/v1/resources/{code}/draft/intake)
+	CreateSkillDraft(w http.ResponseWriter, r *http.Request, code ResourceCode)
 	// EnableResource Bring a disabled resource back
 	// (POST /api/v1/resources/{code}/enable)
 	EnableResource(w http.ResponseWriter, r *http.Request, code ResourceCode, params EnableResourceParams)
@@ -6985,6 +6988,32 @@ func (siw *ServerInterfaceWrapper) GetDraftFile(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// CreateSkillDraft operation middleware
+func (siw *ServerInterfaceWrapper) CreateSkillDraft(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code ResourceCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", r.PathValue("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CreateSkillDraft(w, r, code)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // EnableResource operation middleware
 func (siw *ServerInterfaceWrapper) EnableResource(w http.ResponseWriter, r *http.Request) {
 
@@ -8055,6 +8084,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/resources/{code}/draft", wrapper.GetDraft)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/resources/{code}/draft", wrapper.PutDraft)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/resources/{code}/draft/bundle", wrapper.UploadDraftBundle)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/resources/{code}/draft/intake", wrapper.CreateSkillDraft)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/resources/{code}/draft/file", wrapper.GetDraftFile)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/resources/{code}/draft/diff", wrapper.GetDraftDiff)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/resources/{code}/publish", wrapper.PublishResource)
@@ -11869,6 +11899,76 @@ func (response GetDraftFiledefaultApplicationProblemPlusJSONResponse) VisitGetDr
 	return err
 }
 
+type CreateSkillDraftRequestObject struct {
+	Code ResourceCode `json:"code"`
+	Body io.Reader
+}
+
+type CreateSkillDraftResponseObject interface {
+	VisitCreateSkillDraftResponse(w http.ResponseWriter) error
+}
+
+type CreateSkillDraft201ResponseHeaders struct {
+	ETag *string
+}
+
+type CreateSkillDraft201JSONResponse struct {
+	Body    Draft
+	Headers CreateSkillDraft201ResponseHeaders
+}
+
+func (response CreateSkillDraft201JSONResponse) VisitCreateSkillDraftResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if response.Headers.ETag != nil {
+		{
+			v, err := runtime.StyleParamWithOptions("simple", false, "ETag", *response.Headers.ETag, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return fmt.Errorf("error styling response header ETag: %w", err)
+			}
+			w.Header().Set("ETag", v)
+		}
+	}
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateSkillDraft409ApplicationProblemPlusJSONResponse Problem
+
+func (response CreateSkillDraft409ApplicationProblemPlusJSONResponse) VisitCreateSkillDraftResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateSkillDraftdefaultApplicationProblemPlusJSONResponse struct {
+	Body       Problem
+	StatusCode int
+}
+
+func (response CreateSkillDraftdefaultApplicationProblemPlusJSONResponse) VisitCreateSkillDraftResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type EnableResourceRequestObject struct {
 	Code   ResourceCode `json:"code"`
 	Params EnableResourceParams
@@ -13746,6 +13846,9 @@ type StrictServerInterface interface {
 	// GetDraftFile One file of the draft
 	// (GET /api/v1/resources/{code}/draft/file)
 	GetDraftFile(ctx context.Context, request GetDraftFileRequestObject) (GetDraftFileResponseObject, error)
+	// CreateSkillDraft Create the first draft of a local skill
+	// (PUT /api/v1/resources/{code}/draft/intake)
+	CreateSkillDraft(ctx context.Context, request CreateSkillDraftRequestObject) (CreateSkillDraftResponseObject, error)
 	// EnableResource Bring a disabled resource back
 	// (POST /api/v1/resources/{code}/enable)
 	EnableResource(ctx context.Context, request EnableResourceRequestObject) (EnableResourceResponseObject, error)
@@ -16130,6 +16233,34 @@ func (sh *strictHandler) GetDraftFile(w http.ResponseWriter, r *http.Request, co
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetDraftFileResponseObject); ok {
 		if err := validResponse.VisitGetDraftFileResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CreateSkillDraft operation middleware
+func (sh *strictHandler) CreateSkillDraft(w http.ResponseWriter, r *http.Request, code ResourceCode) {
+	var request CreateSkillDraftRequestObject
+
+	request.Code = code
+
+	request.Body = r.Body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.CreateSkillDraft(ctx, request.(CreateSkillDraftRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateSkillDraft")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CreateSkillDraftResponseObject); ok {
+		if err := validResponse.VisitCreateSkillDraftResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

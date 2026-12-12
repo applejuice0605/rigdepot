@@ -96,6 +96,7 @@ type world struct {
 	lang     string
 	// realTools runs with the tool adapters the program links instead of the two made-up ones.
 	realTools bool
+	adapters  []adapter.Adapter
 	// knowledge fetches the knowledge bases; nil is the program's own (the person's git).
 	knowledge sync.Fetcher
 }
@@ -154,7 +155,9 @@ func (w *world) run(args ...string) result {
 	w.t.Helper()
 	var stdout, stderr bytes.Buffer
 	adapters := []adapter.Adapter{fakeCode(), otherAI()}
-	if w.realTools {
+	if w.adapters != nil {
+		adapters = w.adapters
+	} else if w.realTools {
 		adapters = nil
 	}
 	code := cli.Run(append([]string{"--lang", w.lang}, args...), cli.Env{

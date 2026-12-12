@@ -190,6 +190,8 @@ rgd status
 
 要个人密钥（比如你自己的 API 令牌）的 MCP，只在你自己的电脑上拿到密钥：用 `rgd secret set <名字>`（或在控制台的「密钥与设备」页）设好，AI 工具的配置里写的是一条命令 `rgd mcp …`，工具启动 MCP 时由它把密钥填进去。密钥不会出现在任何配置文件里。没有服务端时，资源用到的密钥写成对同名环境变量的引用，由你自己设。
 
+用支持 stdio 的 Agent 连接 `rgd mcp skills`，可以查询技能、预览原生安装，以及导出本机补丁。 [技能 MCP 接入说明](docs/skills-mcp.md)
+
 ## 服务端部署
 
 一个可执行文件加一个数据目录。一个小团队照着 [docs/deploy.zh-CN.md](docs/deploy.zh-CN.md) 应该能在一天内部署完。

@@ -191,13 +191,17 @@ type Plan struct {
 	Map    *EnvMap
 	Hidden []HiddenTool
 
-	fingerprint string
-	planned     []string            // tools that take part
-	shared      map[string][]string // entry id → tools that read it too
-	extra       []string            // executor roots outside the home directory
-	roots       map[string]map[string]string
-	touches     []string // further paths the preview copies: what adapters read
-	credentials []string
+	fingerprint   string
+	priorSource   *manifest.Source
+	commit        string
+	branch        string
+	resourcePaths map[string]string
+	planned       []string            // tools that take part
+	shared        map[string][]string // entry id → tools that read it too
+	extra         []string            // executor roots outside the home directory
+	roots         map[string]map[string]string
+	touches       []string // further paths the preview copies: what adapters read
+	credentials   []string
 }
 
 // Changes returns the items that change something on disk.
@@ -297,6 +301,13 @@ func (e *Engine) Plan(ctx context.Context, st *desired.State, opt Options) (*Pla
 	}
 	p := e.newPlan(m, tools)
 	p.Source = &manifest.Source{Type: st.Source.Type, URL: st.Source.URL}
+	p.priorSource, p.commit, p.branch = m.Source, st.Source.Commit, st.Source.Ref
+	p.resourcePaths = make(map[string]string)
+	for _, r := range st.Resources {
+		if r.Ref.Kind == resource.KindSkill && r.Path != "" {
+			p.resourcePaths[r.Ref.Code] = r.Path
+		}
+	}
 
 	failed := map[string]bool{}
 	for _, f := range st.Failed {

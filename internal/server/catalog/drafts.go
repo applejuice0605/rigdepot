@@ -38,6 +38,7 @@ type draftInput struct {
 	// web (people); an import replaces the draft without asking.
 	ifMatch      *string
 	checkIfMatch bool
+	createOnly   bool
 }
 
 // DraftResult is what saving a draft did.
@@ -73,6 +74,9 @@ func (s *Service) saveDraft(ctx context.Context, a access.Actor, in draftInput) 
 		obj := resourceObject(c.Ref.Code, c.Meta.Name)
 		var earlier []Finding
 		if found {
+			if in.createOnly {
+				return ErrCodeTaken.with(map[string]any{"code": c.Ref.Code})
+			}
 			obj.Label = row.Name
 			if row.Kind != c.Ref.Kind {
 				return ErrKindMismatch.with(map[string]any{"kind": row.Kind})
@@ -523,6 +527,15 @@ func (s *Service) PutDefinition(ctx context.Context, a access.Actor, code, kindI
 // The archive is unpacked under the same path safety rules as an import (ErrUnsafePath) and
 // the resource read and checked like an import. The caller bounds the size of data.
 func (s *Service) Upload(ctx context.Context, a access.Actor, code, kindID string, data []byte, ifMatch *string) (DraftResult, error) {
+	return s.upload(ctx, a, code, kindID, data, ifMatch, false)
+}
+
+// CreateSkillDraft creates a new skill and draft in one transaction.
+func (s *Service) CreateSkillDraft(ctx context.Context, a access.Actor, code string, data []byte) (DraftResult, error) {
+	return s.upload(ctx, a, code, resource.KindSkill, data, nil, true)
+}
+
+func (s *Service) upload(ctx context.Context, a access.Actor, code, kindID string, data []byte, ifMatch *string, createOnly bool) (DraftResult, error) {
 	if !resource.ValidCode(code) {
 		return DraftResult{}, invalid(FieldError{Field: "code", Code: "pattern"})
 	}
@@ -555,7 +568,7 @@ func (s *Service) Upload(ctx context.Context, a access.Actor, code, kindID strin
 	if err != nil {
 		return DraftResult{}, err
 	}
-	return s.saveDraft(ctx, a, draftInput{c: c, origin: OriginUpload, ifMatch: ifMatch, checkIfMatch: true})
+	return s.saveDraft(ctx, a, draftInput{c: c, origin: OriginUpload, ifMatch: ifMatch, checkIfMatch: true, createOnly: createOnly})
 }
 
 // secretsRule is the rule whose findings can be waived: a suspected secret can be a documented

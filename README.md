@@ -191,6 +191,8 @@ rgd status
 
 An MCP server that needs a personal secret, such as your own API token, gets it on your computer only: set it with `rgd secret set <name>` (or on the console's *Keys & devices* page), and the AI tool's configuration holds a command, `rgd mcp …`, that fills the secret in when the tool starts the server. The secret never appears in a configuration file. Without a server, a resource's secret is written as a reference to an environment variable of the same name, which you set yourself.
 
+Connect a stdio client to `rgd mcp skills` to browse skills, preview a native install and export local changes as a patch. [Skill MCP configuration](docs/skills-mcp.md)
+
 ## Deploying the server
 
 One executable and one data directory. A small team should be able to deploy it within a day, by following [docs/deploy.md](docs/deploy.md).

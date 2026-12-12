@@ -1479,6 +1479,39 @@ paths:
         '428': { $ref: '#/components/responses/PreconditionRequired' }
         default: { $ref: '#/components/responses/Problem' }
 
+  /api/v1/resources/{code}/draft/intake:
+    put:
+      operationId: createSkillDraft
+      summary: Create the first draft of a local skill
+      description: Creates a draft only when the resource code is unused. The check and draft creation are atomic. The operation never publishes or updates an existing resource.
+      tags: [resources]
+      security: [{ session: [] }, { device: [] }, { accessToken: [] }]
+      x-token-scope: publish
+      parameters:
+        - { $ref: '#/components/parameters/ResourceCode' }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+            example: '<zip archive>'
+      responses:
+        '201':
+          description: A new skill was created with a draft.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Draft' }
+              examples: { imported: { $ref: '#/components/examples/Draft' } }
+        '409':
+          description: The resource code is already in use.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example: { type: about:blank, title: Conflict, status: 409, code: resource.code_taken, detail: The resource code is already in use., request_id: 01JDV6ZQ8M3K }
+        default: { $ref: '#/components/responses/Problem' }
+
   /api/v1/resources/{code}/draft/file:
     get:
       operationId: getDraftFile

@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -84,12 +85,17 @@ func (w *world) login(srv *server, b *browser) {
 }
 
 // TestSyncFromTheServer is M1-27 end to end: the real rgd signs in to the real rgd-server, syncs
-// what the server publishes into a home with three AI tools, reports what it installed, and the
+// what the server publishes into a home with the supported AI tools, reports what it installed, and the
 // server shows it. A choice made with rgd disable reaches the server; when the server cannot be
 // reached, sync works from what the server said last and removes nothing, and uninstall still
 // restores every byte.
 func TestSyncFromTheServer(t *testing.T) {
 	w := newWorld(t)
+	for _, dir := range []string{".pi/agent", ".dsh"} {
+		if err := os.MkdirAll(w.path(dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
 	before := snapshot(t, w.home)
 	srv := startServer(t, filepath.Join(testenv.Current(t).Home, t.Name()))
 	b := srv.firstAdmin(t)
@@ -109,7 +115,7 @@ func TestSyncFromTheServer(t *testing.T) {
 		t.Errorf("sync --plan:\n%s", r.stdout)
 	}
 	w.must(exitOK, "sync")
-	for _, tool := range []string{"claude", "codex"} {
+	for _, tool := range []string{"claude", "codex", "pi"} {
 		for _, code := range []string{"code-review", "unit-testing"} {
 			if !strings.Contains(string(w.read(skillDir(tool, code)+"/SKILL.md")), "name: "+code) {
 				t.Errorf("%s: not the server's skill", skillDir(tool, code))
@@ -143,7 +149,7 @@ func TestSyncFromTheServer(t *testing.T) {
 		}
 	}
 	b.get("/api/v1/me/devices", &devices)
-	if len(devices.Items) != 1 || devices.Items[0].LastSync == nil || devices.Items[0].LastSync.Result != "ok" || len(devices.Items[0].Tools) != 3 {
+	if len(devices.Items) != 1 || devices.Items[0].LastSync == nil || devices.Items[0].LastSync.Result != "ok" || len(devices.Items[0].Tools) != 5 {
 		t.Errorf("my devices: %+v", devices)
 	}
 	var summary struct {
@@ -183,7 +189,7 @@ func TestSyncFromTheServer(t *testing.T) {
 	if !strings.Contains(r.stderr, "cannot be reached") {
 		t.Errorf("no word that the server cannot be reached:\n%s", r.stderr)
 	}
-	for _, tool := range []string{"claude", "codex"} {
+	for _, tool := range []string{"claude", "codex", "pi"} {
 		if !w.exists(skillDir(tool, "code-review") + "/SKILL.md") {
 			t.Errorf("%s was removed while the server could not be reached", skillDir(tool, "code-review"))
 		}
