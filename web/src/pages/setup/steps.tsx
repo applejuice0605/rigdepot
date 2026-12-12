@@ -17,7 +17,7 @@ import { Fail, isCode } from '../../ui/fail'
 import { Field, FieldShell } from '../../ui/field'
 import { Icon } from '../../ui/icons'
 import { rich } from '../../ui/rich'
-import { MIN_PASSWORD, USERNAME } from '../invite/rules'
+import { MAX_PASSWORD, MIN_PASSWORD, USERNAME, passwordLength } from '../invite/rules'
 import { configFields, repoName, type ConfigField } from './config'
 
 export interface StepProps {
@@ -101,7 +101,8 @@ export function AdminStep(props: StepProps) {
     const next: typeof errors = {}
     if (!tok) next.token = t('setup.admin.error.token_empty')
     if (!USERNAME.test(username)) next.username = t('setup.admin.error.username')
-    if (secret.length < MIN_PASSWORD) next.password = t('setup.admin.error.password', { min: MIN_PASSWORD })
+    if (passwordLength(secret) < MIN_PASSWORD || passwordLength(secret) > MAX_PASSWORD)
+      next.password = t('setup.admin.error.password', { min: MIN_PASSWORD, max: MAX_PASSWORD })
     setErrors(next)
     if (Object.keys(next).length) return
     void run(async () => {
@@ -156,7 +157,7 @@ export function AdminStep(props: StepProps) {
         label={t('setup.admin.password')}
         type="password"
         autocomplete="new-password"
-        placeholder={t('setup.admin.password.placeholder', { min: MIN_PASSWORD })}
+        placeholder={t('setup.admin.password.placeholder', { min: MIN_PASSWORD, max: MAX_PASSWORD })}
         inputRef={password}
         error={errors.password}
         hint={rich('setup.admin.password.hint', {

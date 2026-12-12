@@ -25,7 +25,7 @@ func TestResetAdminPassword(t *testing.T) {
 	if _, err := e.svc.Login(ctx, "admin", adminPassword); kindOf(err) != authn.KindLocked {
 		t.Fatalf("not locked: %v", err)
 	}
-	const next = "<placeholder: new admin password>"
+	const next = "<placeholder: new password>"
 	u, err := e.svc.ResetAdminPassword(ctx, " Admin ", next)
 	if err != nil || u.ID != e.admin.ID {
 		t.Fatalf("reset: %v %+v", err, u)
@@ -47,7 +47,7 @@ func TestResetAdminPassword(t *testing.T) {
 func TestResetAdminPasswordRefusals(t *testing.T) {
 	e := newEnv(t, nil)
 	ctx := context.Background()
-	e.user(t, "someone", "<placeholder: someone's password>")
+	e.user(t, "someone", "<placeholder: user password>")
 	tests := []struct {
 		name, user, password string
 		want                 error
@@ -69,7 +69,7 @@ func TestResetAdminPasswordRefusals(t *testing.T) {
 	// A disabled administrator is not reset.
 	by := access.Actor{UserID: e.admin.ID, Origin: access.OriginWeb}
 	yes, disabled := true, access.StatusDisabled
-	other := e.user(t, "other", "<placeholder: other's password>")
+	other := e.user(t, "other", "<placeholder: other password>")
 	if _, err := e.access.UpdateUser(ctx, by, other.ID, access.UserChange{Admin: &yes}); err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func TestResetAdminPasswordRefusals(t *testing.T) {
 	if admins, err := e.svc.Admins(ctx); err != nil || len(admins) != 1 || admins[0].ID != e.admin.ID {
 		t.Errorf("Admins: %+v %v", admins, err)
 	}
-	e.login(t, "someone", "<placeholder: someone's password>")
+	e.login(t, "someone", "<placeholder: user password>")
 	if rows := e.entries(t, audit.Filter{Action: authn.ActionPasswordReset}); len(rows) != 0 {
 		t.Errorf("refused resets in the audit log: %+v", rows)
 	}

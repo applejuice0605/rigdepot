@@ -8,4 +8,8 @@
 export const USERNAME = /^[a-z0-9][a-z0-9._-]{1,31}$/
 
 /** The shortest password the server takes. */
-export const MIN_PASSWORD = 12
+export const MIN_PASSWORD = 8
+export const MAX_PASSWORD = 30
+
+/** Count Unicode code points the same way as the server. */
+export const passwordLength = (password: string) => Array.from(password).length

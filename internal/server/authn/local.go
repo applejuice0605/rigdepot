@@ -153,7 +153,7 @@ func (s *Service) Login(ctx context.Context, username, password string) (SignedI
 		s.hasher.burn(ctx, "")
 		return SignedIn{}, refused(ErrInvalidCredentials, s.failedLogin(ctx, nobody, reasonUnknownAccount, nil))
 	}
-	if len(password) > 4*MaxPasswordLength {
+	if len(password) > 4*maxExistingPasswordLength {
 		// Longer than any password can be: wrong, without hashing it.
 		s.hasher.burn(ctx, "")
 		return SignedIn{}, refused(ErrInvalidCredentials, s.failedLogin(ctx, nobody, reasonInvalidCredentials, nil))
@@ -315,7 +315,7 @@ func (s *Service) ChangePassword(ctx context.Context, c Caller, current, next st
 	if err := checkPassword("new_password", next, u.Username); err != nil {
 		return err
 	}
-	if len(current) > 4*MaxPasswordLength {
+	if len(current) > 4*maxExistingPasswordLength {
 		current = ""
 	}
 	match, _, err := s.hasher.verify(ctx, cred.hash, current)

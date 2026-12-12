@@ -39,8 +39,10 @@ const (
 // The limits of a password, in characters. The contract's minLength and
 // maxLength; the HTTP layer does not enforce them, so this package does.
 const (
-	MinPasswordLength = 12
-	MaxPasswordLength = 256
+	MinPasswordLength = 8
+	MaxPasswordLength = 30
+	// Existing credentials may have been created under the previous limit.
+	maxExistingPasswordLength = 256
 )
 
 // hasher hashes passwords with at most a fixed number of hashes running at
@@ -146,7 +148,7 @@ func (h *hasher) burn(ctx context.Context, password string) {
 	h.verify(ctx, h.dummy, password)
 }
 
-// checkPassword applies the rules for a new password: 12 to 256 characters
+// checkPassword applies the rules for a new password: 8 to 30 characters
 // of valid UTF-8, and not the account name.
 func checkPassword(field, password, username string) error {
 	n := utf8.RuneCountInString(password)
