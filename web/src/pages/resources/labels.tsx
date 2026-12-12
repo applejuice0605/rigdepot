@@ -53,6 +53,23 @@ export function StatusBadges({ r }: { r: Resource }) {
   return <span class="badge ok">{t('resources.status.published', { version: fmtNumber(r.version) })}</span>
 }
 
+/** The policy filter of the list. */
+export const POLICY_FILTERS = ['all', 'required', 'recommended', 'optional'] as const
+export type PolicyFilter = (typeof POLICY_FILTERS)[number]
+
+export function policyFilterName(f: PolicyFilter): string {
+  switch (f) {
+    case 'all':
+      return t('resources.filter.all_policy')
+    case 'required':
+      return t('res.policy.required')
+    case 'recommended':
+      return t('res.policy.recommended')
+    case 'optional':
+      return t('res.policy.optional')
+  }
+}
+
 /** The status filter of the list, as in the prototype; each maps to a test on the resource. */
 export const STATUS_FILTERS = ['all', 'draft', 'pending', 'published', 'blocked', 'disabled'] as const
 export type StatusFilter = (typeof STATUS_FILTERS)[number]

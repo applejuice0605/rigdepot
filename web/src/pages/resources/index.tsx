@@ -10,6 +10,7 @@ import { useState } from 'preact/hooks'
 import { useLocation, useRoute } from 'preact-iso'
 import { api, unwrap } from '../../api/client'
 import { useLoad } from '../../ui/load'
+import { fmtDateTime, fmtRelative } from '../../i18n/format'
 import { t } from '../../i18n'
 import { href } from '../../router/paths'
 import { role } from '../../shell/session'
@@ -24,12 +25,15 @@ import { Editor } from './editor'
 import './resources.css'
 import {
   ChecksBadge,
+  POLICY_FILTERS,
   STATUS_FILTERS,
   WEB_KINDS,
   StatusBadges,
   matchesStatus,
   originName,
+  policyFilterName,
   statusFilterName,
+  type PolicyFilter,
   type StatusFilter,
 } from './labels'
 
@@ -42,15 +46,24 @@ export default function Resources() {
   const list = useLoad(async () => unwrap(await api.GET('/api/v1/resources')).items, [])
   const products = useLoad(async () => unwrap(await api.GET('/api/v1/products')).items, [])
   const [kind, setKind] = useState<string>('all')
+  const [scope, setScope] = useState<string>('all')
+  const [policy, setPolicy] = useState<PolicyFilter>('all')
   const [status, setStatus] = useState<StatusFilter>('all')
   const [creating, setCreating] = useState(false)
 
   const go = (code?: string) =>
     route(href(code ? `/manage/resources/${encodeURIComponent(code)}` : '/manage/resources'))
   const all = list.data ?? []
-  const shown = all.filter((r) => (kind === 'all' || r.kind === kind) && matchesStatus(r, status))
-  const kinds = [...WEB_KINDS, ...new Set(all.map((r) => r.kind).filter((k) => !WEB_KINDS.includes(k)))]
   const productList = products.data ?? []
+  const scopes = [...new Set(all.map((r) => r.scope))]
+  const shown = all.filter(
+    (r) =>
+      (kind === 'all' || r.kind === kind) &&
+      (scope === 'all' || r.scope === scope) &&
+      (policy === 'all' || r.policy === policy) &&
+      matchesStatus(r, status),
+  )
+  const kinds = [...WEB_KINDS, ...new Set(all.map((r) => r.kind).filter((k) => !WEB_KINDS.includes(k)))]
 
   const createButton = (cls: string) => (
     <button type="button" class={cls} onClick={() => setCreating(true)}>
@@ -113,19 +126,48 @@ export default function Resources() {
             ))}
           </div>
           <span class="grow" />
-          <select
-            class="field"
-            style={{ width: 'auto' }}
-            aria-label={t('resources.filter.status')}
-            value={status}
-            onChange={(e) => setStatus(e.currentTarget.value as StatusFilter)}
-          >
-            {STATUS_FILTERS.map((f) => (
-              <option key={f} value={f}>
-                {statusFilterName(f)}
-              </option>
-            ))}
-          </select>
+          <div class="row" style={{ gap: '8px' }}>
+            <select
+              class="field"
+              style={{ width: 'auto' }}
+              aria-label={t('resources.filter.scope')}
+              value={scope}
+              onChange={(e) => setScope(e.currentTarget.value)}
+            >
+              <option value="all">{t('resources.filter.all_scope')}</option>
+              {scopes.map((s) => (
+                <option key={s} value={s}>
+                  {scopeName(s, productList)}
+                </option>
+              ))}
+            </select>
+            <select
+              class="field"
+              style={{ width: 'auto' }}
+              aria-label={t('resources.filter.policy')}
+              value={policy}
+              onChange={(e) => setPolicy(e.currentTarget.value as PolicyFilter)}
+            >
+              {POLICY_FILTERS.map((f) => (
+                <option key={f} value={f}>
+                  {policyFilterName(f)}
+                </option>
+              ))}
+            </select>
+            <select
+              class="field"
+              style={{ width: 'auto' }}
+              aria-label={t('resources.filter.status')}
+              value={status}
+              onChange={(e) => setStatus(e.currentTarget.value as StatusFilter)}
+            >
+              {STATUS_FILTERS.map((f) => (
+                <option key={f} value={f}>
+                  {statusFilterName(f)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         <section class="card">
           <div class="tbl-wrap" tabIndex={0}>
@@ -138,6 +180,7 @@ export default function Resources() {
                   <th>{t('resources.col.policy')}</th>
                   <th>{t('resources.col.origin')}</th>
                   <th>{t('resources.col.checks')}</th>
+                  <th>{t('resources.col.updated')}</th>
                   <th>{t('resources.col.status')}</th>
                 </tr>
               </thead>
@@ -191,6 +234,9 @@ export default function Resources() {
                     <td>
                       <ChecksBadge checks={r.checks} />
                     </td>
+                    <td class="dim num t12" style={{ whiteSpace: 'nowrap' }} title={fmtDateTime(r.updated_at)}>
+                      {fmtRelative(r.updated_at)}
+                    </td>
                     <td>
                       <div class="row" style={{ gap: '4px', flexWrap: 'nowrap' }}>
                         <StatusBadges r={r} />
@@ -200,13 +246,15 @@ export default function Resources() {
                 ))}
                 {shown.length === 0 && (
                   <tr>
-                    <td colSpan={7}>
+                    <td colSpan={8}>
                       <Empty title={t('resources.filter.none.title')} why={t('resources.filter.none.why')}>
                         <button
                           type="button"
                           class="btn"
                           onClick={() => {
                             setKind('all')
+                            setScope('all')
+                            setPolicy('all')
                             setStatus('all')
                           }}
                         >

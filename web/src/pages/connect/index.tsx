@@ -20,7 +20,12 @@ import { Modal } from '../../ui/overlay'
 import { PageHeader } from '../../ui/page-header'
 import { toolName } from '../../ui/resource'
 import { AiTip, Cmd, SelfTip, StatLi } from '../../ui/say'
-import { installCommand, loginCommand } from './commands'
+import {
+  detectOS,
+  installCommand,
+  loginCommand,
+  windowsInstallCommand,
+} from './commands'
 import { Terminal } from './terminal'
 import './connect.css'
 
@@ -38,6 +43,7 @@ export default function Connect() {
     return { devices: devices.items, downloads }
   })
   const [uninstall, setUninstall] = useState(false)
+  const [os, setOs] = useState<'unix' | 'windows'>(detectOS)
   const devices = data.data?.devices ?? []
   const connected = devices.length > 0
   const synced = devices.some((d) => d.last_sync)
@@ -71,8 +77,40 @@ export default function Connect() {
               <p class="faint t13" style={{ marginBottom: '10px' }}>
                 {t('connect.s1.desc')}
               </p>
-              <Cmd text={installCommand(data.data?.downloads)} />
-              <Cmd text={t('connect.s1.pkg', { pkg: BRAND.cliLong })} />
+              <div
+                class="seg"
+                role="group"
+                aria-label={t('connect.s1.os')}
+                style={{ marginBottom: '10px', width: 'fit-content' }}
+              >
+                <button
+                  type="button"
+                  class={os === 'unix' ? 'on' : undefined}
+                  aria-pressed={os === 'unix'}
+                  onClick={() => setOs('unix')}
+                >
+                  {t('connect.s1.os_unix')}
+                </button>
+                <button
+                  type="button"
+                  class={os === 'windows' ? 'on' : undefined}
+                  aria-pressed={os === 'windows'}
+                  onClick={() => setOs('windows')}
+                >
+                  {t('connect.s1.os_windows')}
+                </button>
+              </div>
+              {os === 'unix' ? (
+                <>
+                  <Cmd text={installCommand(data.data?.downloads)} />
+                  <Cmd text={`brew install ${BRAND.cliLong}`} />
+                </>
+              ) : (
+                <>
+                  <Cmd text={windowsInstallCommand(data.data?.downloads)} />
+                  <Cmd text={`scoop install ${BRAND.cliLong}`} />
+                </>
+              )}
             </Step>
             <Step n={2} done={connected} title={t('connect.s2')}>
               <p class="faint t13" style={{ marginBottom: '10px' }}>
@@ -99,7 +137,7 @@ export default function Connect() {
             </Step>
           </section>
           <section aria-label={t('connect.term.label')}>
-            <Terminal name={me.value?.display_name ?? ''} version={data.data?.downloads?.version} />
+            <Terminal name={me.value?.display_name ?? ''} version={data.data?.downloads?.version} os={os} />
           </section>
         </div>
         <div class="grid" style={{ alignContent: 'start' }}>

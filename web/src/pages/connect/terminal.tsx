@@ -31,20 +31,24 @@ function Line(props: { children: ComponentChildren; cls?: string }) {
   return <div class={props.cls ? `ln ${props.cls}` : 'ln'}>{props.children}</div>
 }
 
-function Prompt(props: { cmd: string }) {
+function Prompt(props: { cmd: string; prompt?: string }) {
   return (
     <div class="pl-cmd" translate={false}>
-      <span>$</span>
+      <span>{props.prompt ?? '$'}</span>
       {props.cmd}
     </div>
   )
 }
 
-export function Terminal(props: { name: string; version?: string }) {
+export function Terminal(props: { name: string; version?: string; os?: 'unix' | 'windows' }) {
   const [term, setTerm] = useState(0)
   const version = props.version ?? '0.5.0'
+  const win = props.os === 'windows'
+  const prompt = win ? 'PS>' : '$'
+  const installCmd = win ? `scoop install ${BRAND.cliLong}` : `brew install ${BRAND.cliLong}`
+  const homePath = win ? `%USERPROFILE%\\${BRAND.home}` : HOME
   const tabs: [string, string][] = [
-    [t('connect.term.t1'), `brew install ${BRAND.cliLong}`],
+    [t('connect.term.t1'), installCmd],
     [t('connect.term.t2'), `${CLI} login`],
     [t('connect.term.t3'), `${CLI} sync --plan`],
     [t('connect.term.t4'), `${CLI} sync`],
@@ -59,7 +63,7 @@ export function Terminal(props: { name: string; version?: string }) {
   const out = [
     () => (
       <>
-        <Prompt cmd={`brew install ${BRAND.cliLong}`} />
+        <Prompt cmd={installCmd} prompt={prompt} />
         <Line cls="d">
           {[
             t('connect.term.o1.l1'),
@@ -67,7 +71,7 @@ export function Terminal(props: { name: string; version?: string }) {
             t('connect.term.o1.l2'),
             t('connect.term.o1.l3'),
             t('connect.term.o1.l4'),
-            t('connect.term.o1.l5', { home: HOME }),
+            t('connect.term.o1.l5', { home: homePath }),
             '#',
             t('connect.term.o1.l6'),
             t('connect.term.o1.l7', { cli: CLI }),
