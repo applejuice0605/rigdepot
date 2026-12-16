@@ -129,6 +129,7 @@ export function Modal(props: {
   foot?: ComponentChildren
   wide?: boolean
   titleClass?: string
+  className?: string
 }) {
   const box = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -141,7 +142,7 @@ export function Modal(props: {
       }}
     >
       <div
-        class={props.wide ? 'modal wide' : 'modal'}
+        class={`${props.wide ? 'modal wide' : 'modal'} ${props.className ?? ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

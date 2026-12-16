@@ -30,6 +30,7 @@ import { isStale, parseDefinition, putDocument, tooBig, uploadBundle } from './c
 import { refusalKnown } from './refusal'
 import { BasicFields, DeliveryFields, changes, settingsOf, type Settings } from './fields'
 import { DIRECTORY_KINDS } from './labels'
+import { DiffViewer } from './diff-viewer'
 
 type Resource = Schemas['ManagedResource']
 type Draft = Schemas['Draft']
@@ -787,6 +788,7 @@ function VersionsTab(props: {
   }
   const [diff, setDiff] = useState<Schemas['DraftDiff'] | 'loading' | null>(null)
   const [diffError, setDiffError] = useState<unknown>(null)
+  useEffect(() => setDiff(null), [props.draft?.etag])
 
   const showDiff = async () => {
     if (diff) {
@@ -814,37 +816,16 @@ function VersionsTab(props: {
             type="button"
             class="btn"
             aria-expanded={!!diff && diff !== 'loading'}
+            aria-busy={diff === 'loading'}
+            disabled={diff === 'loading'}
             onClick={() => void showDiff()}
           >
-            {t('resources.edit.see_diff')}
+            {diff === 'loading' ? t('ui.loading') : t('resources.edit.see_diff')}
           </button>
         </div>
       )}
       <Fail error={diffError} />
-      {diff && diff !== 'loading' && (
-        <div style={{ display: 'grid', gap: '10px' }}>
-          {diff.files.length === 0 && <p class="faint t13">{t('resources.versions.diff_none')}</p>}
-          {diff.files.map((f) => (
-            <div key={f.path}>
-              <div class="row" style={{ marginBottom: '6px' }}>
-                <span
-                  class={
-                    f.change === 'removed' ? 'badge bad' : f.change === 'added' ? 'badge ok' : 'badge warn'
-                  }
-                >
-                  {f.change === 'added'
-                    ? t('resources.versions.added')
-                    : f.change === 'removed'
-                      ? t('resources.versions.removed')
-                      : t('resources.versions.modified')}
-                </span>
-                <span class="mono t12">{f.path}</span>
-              </div>
-              {f.unified && <pre class="code">{f.unified}</pre>}
-            </div>
-          ))}
-        </div>
-      )}
+      {diff && diff !== 'loading' && <DiffViewer diff={diff} onClose={() => setDiff(null)} />}
       {versions.state === 'failed' && !versions.data ? (
         <div class="card">
           <LoadError error={versions.error} retry={versions.reload} />

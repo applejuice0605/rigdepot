@@ -162,7 +162,7 @@ func readFile(ctx context.Context, q dbx.Querier, address, path string) ([]byte,
 type FileChange struct {
 	Path    string
 	Change  string // added, removed, modified
-	Unified string // a unified diff, for text files that were modified
+	Unified string // a unified diff for text files
 }
 
 // DraftDiff returns, file by file, what the draft changes compared with the live version.
@@ -197,9 +197,9 @@ func (s *Service) DraftDiff(ctx context.Context, a access.Actor, code string) (b
 		now, errNew := newFiles.ReadFile(p)
 		switch {
 		case errOld != nil:
-			changes = append(changes, FileChange{Path: p, Change: "added"})
+			changes = append(changes, FileChange{Path: p, Change: "added", Unified: unifiedDiff(nil, now)})
 		case errNew != nil:
-			changes = append(changes, FileChange{Path: p, Change: "removed"})
+			changes = append(changes, FileChange{Path: p, Change: "removed", Unified: unifiedDiff(was, nil)})
 		case string(was) != string(now):
 			changes = append(changes, FileChange{Path: p, Change: "modified", Unified: unifiedDiff(was, now)})
 		}
