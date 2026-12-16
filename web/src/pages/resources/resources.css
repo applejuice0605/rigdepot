@@ -14,3 +14,16 @@
 .rs-note > span.grow {
   flex: 1 1 220px;
 }
+
+/* The mirror gives the editor its content height, including when the drawer narrows. */
+.rs-when-field { display: grid; min-width: 0 }
+.rs-when-field > .field {
+  grid-area: 1 / 1;
+  min-width: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rs-when-field > textarea.field { resize: none; overflow: auto }
+.rs-when-mirror { visibility: hidden; pointer-events: none }
+
