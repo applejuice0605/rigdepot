@@ -20,9 +20,12 @@ import { Empty } from './ui/empty'
 type Boot = { state: 'loading' } | { state: 'ready' } | { state: 'failed'; error: unknown }
 
 async function boot(): Promise<void> {
-  await setLocale(chooseLocale())
-  meta.value = unwrap(await api.GET('/api/v1/meta'))
-  const res = await api.GET('/api/v1/me')
+  const localeReady = setLocale(chooseLocale())
+  const metaReq = api.GET('/api/v1/meta')
+  const meReq = api.GET('/api/v1/me')
+  await localeReady
+  meta.value = unwrap(await metaReq)
+  const res = await meReq
   if (res.response.status === 401) {
     me.value = null
   } else {
@@ -31,9 +34,24 @@ async function boot(): Promise<void> {
   }
 }
 
+function reloadIfRestored(event: PageTransitionEvent) {
+  if (event.persisted) location.reload()
+}
+
+function bootLabel(): string {
+  const locale = document.documentElement.dataset.defaultLocale ?? document.documentElement.lang
+  return locale.startsWith('zh') ? '正在加载…' : 'Loading…'
+}
+
 /** signInPath is the sign-in page that comes back to the given console path afterwards. */
 export function signInPath(next: string): string {
   return next === '/' ? href('/login') : `${href('/login')}?next=${encodeURIComponent(next)}`
+}
+
+/** isSignInTarget is a full document URL of the standalone login page. */
+export function isSignInTarget(target: string): boolean {
+  const login = href('/login')
+  return target === login || target.startsWith(`${login}?`)
 }
 
 function Routes() {
@@ -54,14 +72,27 @@ function Routes() {
     meta.value && !meta.value.setup_complete && here !== '/setup' && here !== '/login'
       ? href('/setup')
       : !isPublic && !me.value
-        ? signInPath(here)
+        ? signInPath(here + window.location.search)
         : !isPublic && me.value?.status === 'pending'
           ? href('/apply')
           : undefined
   useEffect(() => {
-    if (target) route(target, true)
+    if (!target) return
+    // The login document is the landing page; a client-side route would paint
+    // the old console sign-in form first.
+    if (isSignInTarget(target)) {
+      location.replace(target)
+      return
+    }
+    route(target, true)
   }, [target, route])
-  if (target) return null
+  if (target) {
+    return (
+      <div class="center-page" role="status">
+        {bootLabel()}
+      </div>
+    )
+  }
 
   if (publicPage) {
     document.title = `${t(publicPage.label)} · ${BRAND.name}`
@@ -115,8 +146,18 @@ export function App() {
     )
   }
   useEffect(start, [])
+  useEffect(() => {
+    addEventListener('pageshow', reloadIfRestored)
+    return () => removeEventListener('pageshow', reloadIfRestored)
+  }, [])
 
-  if (state.state === 'loading') return null
+  if (state.state === 'loading') {
+    return (
+      <div class="center-page" role="status">
+        {bootLabel()}
+      </div>
+    )
+  }
   if (state.state === 'failed') return <Failed error={state.error} retry={start} />
   return (
     <LocationProvider>

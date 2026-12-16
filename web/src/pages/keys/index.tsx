@@ -479,7 +479,7 @@ function Devices() {
           run={async () => {
             unwrap(await api.POST('/api/v1/me/sign-out-all'))
             me.value = null
-            location.assign(href('/login'))
+            location.replace(href('/login'))
           }}
         />
       )}

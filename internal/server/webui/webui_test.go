@@ -338,3 +338,36 @@ func TestTheDevelopmentProxy(t *testing.T) {
 		t.Errorf("with the development server down: status %d", down.StatusCode)
 	}
 }
+
+// The public login document has the same per-request CSP and base path as the
+// console. A direct template URL must never expose unresolved placeholders.
+func TestLandingDocuments(t *testing.T) {
+	files := console()
+	files["landing.html"] = &fstest.MapFile{Data: []byte(strings.Replace(builtIndex, `<div id="app"></div>`, `<main>中文落地页</main>`, 1))}
+	files["landing-en.html"] = &fstest.MapFile{Data: []byte(strings.Replace(builtIndex, `<div id="app"></div>`, `<main>English landing</main>`, 1))}
+	h := newHandler(t, Options{Files: files, BasePath: "/rigdepot", DefaultLocale: "zh-CN"})
+	for _, tc := range []struct{ target, want string }{
+		{"/login?next=%2Fdevice%3Fcode%3DABCD-1234", "中文落地页"},
+		{"/login?lang=en&next=%2Fcatalog", "English landing"},
+		{"/landing.html", "中文落地页"},
+	} {
+		resp := get(t, h, http.MethodGet, tc.target)
+		page := body(t, resp)
+		if !strings.Contains(page, tc.want) || !strings.Contains(page, `<base href="/rigdepot/" />`) || strings.Contains(page, "__CSP_NONCE__") {
+			t.Errorf("unrendered landing at %s", tc.target)
+		}
+		if resp.Header.Get("Cache-Control") != "no-store" || !strings.Contains(resp.Header.Get("Content-Security-Policy"), "'nonce-") {
+			t.Errorf("landing security headers missing at %s", tc.target)
+		}
+	}
+}
+
+func TestLandingAssetsRevalidate(t *testing.T) {
+	files := console()
+	files["assets/landing/home.js"] = &fstest.MapFile{Data: []byte("// self-hosted upstream script")}
+	h := newHandler(t, Options{Files: files})
+	resp := get(t, h, http.MethodGet, "/assets/landing/home.js")
+	if resp.Header.Get("Cache-Control") != "no-cache" || resp.Header.Get("ETag") == "" {
+		t.Fatal("unhashed landing assets must revalidate when updated")
+	}
+}

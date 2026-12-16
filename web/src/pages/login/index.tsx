@@ -107,6 +107,12 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const password = useRef<HTMLInputElement>(null)
 
+  // A browser transition from the console must request the standalone landing document.
+  useEffect(() => {
+    if (!import.meta.env.DEV && !me.value) location.replace(location.href)
+  }, [])
+  if (!import.meta.env.DEV && !me.value) return null
+
   // Someone already signed in has nothing to do here.
   useEffect(() => {
     if (me.value) route(href(me.value.status === 'pending' ? '/apply' : next), true)

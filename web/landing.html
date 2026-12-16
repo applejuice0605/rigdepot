@@ -1,0 +1,437 @@
+<!doctype html>
+<!-- Adapted from rigdepot.code2rich.com, 2026-12-01; see public/assets/landing/UPSTREAM.md. -->
+<html lang="zh-CN" data-default-locale="__DEFAULT_LOCALE__" data-base="assets/landing/"><head><meta charset="utf-8"><base href="__BASE_HREF__"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Rigdepot · 团队 AI 资源工作台</title><link rel="icon" href="brand/favicon.svg"><link rel="stylesheet" href="assets/landing/site.css"><link rel="stylesheet" href="assets/landing/home.css"><link rel="stylesheet" href="assets/landing/login.css"><script nonce="__CSP_NONCE__">document.documentElement.className='js';try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script><script src="assets/landing/brand.js" defer></script><script src="assets/landing/home.js" defer></script><script type="module" src="/src/landing.ts"></script></head><body>
+<a class="skip" href="#arch">跳过动画，直接看架构</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="#stage" aria-label="首页"><span class="logo" data-logo></span><b data-wordmark>Rigdepot</b></a>
+  <nav aria-label="页面操作"><span class="lang-sw" role="group" aria-label="语言"><b aria-current="true" lang="zh-CN">中</b><i aria-hidden="true">/</i><a href="?lang=en" id="landing-language" lang="en">EN</a></span><button class="btn primary" data-login type="button">登录</button></nav>
+  <button class="icon-btn" id="landing-theme" aria-label="切换亮色 / 暗色" title="切换亮色 / 暗色"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg></button>
+</div></header>
+
+<main>
+<!-- 一条叙事线：首屏 → 01 问题 → 02–04 方案（入库、下发、回流）→ 05 架构 → 06 实例演示 → 07 团队工作台 → 08 开源与参与。
+     01–04 是滚动驱动的 3D 装备库（site/home.js、site/src/scene/）：画布和画面上的标签对读屏隐藏，每一段要说的话都在正文里。 -->
+<section class="stage" id="stage" aria-label="问题与方案">
+  <div class="stage-view">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="poster" id="poster" aria-hidden="true"><noscript><picture><source srcset="assets/poster-light.jpg" media="(prefers-color-scheme: light)"><img src="assets/poster-dark.jpg" alt=""></picture></noscript></div>
+    <div class="hud" id="hud" aria-hidden="true">
+      <div class="hl hl-read" id="readout"><div class="r-in"><span class="tag">摩擦率 · 近 7 天</span><b><span id="r-rate">12.4</span><i>%</i></b><span class="r-sub"><span id="r-sess">1,284</span> 个会话 · <span id="r-clue">2</span> 条新线索</span><span class="r-demo">示意数据</span></div></div>
+    </div>
+    <div class="stage-shade" aria-hidden="true"></div>
+    <nav class="acts-nav" aria-label="问题与方案的四段">
+      <a href="#act-1"><b>01</b><span>问题</span></a><a href="#act-2"><b>02</b><span>入库</span></a><a href="#act-3"><b>03</b><span>下发</span></a><a href="#act-4"><b>04</b><span>回流</span></a>
+    </nav>
+  </div>
+
+  <div class="stage-flow">
+    <div class="act act-hero" data-act="0"><div class="hero-in">
+      <p class="eyebrow"><span class="tag">团队 AI 编码资源中台</span><span class="tag">完全开源 · Apache-2.0</span><span class="tag st"><span data-b="version">v0.2.0</span> 已发布</span></p>
+      <h1>团队的 AI 装备，<br>入一次库，<br>发到每一种工具。</h1>
+      <p class="lead"><span data-b="name">Rigdepot</span> 把团队调好的 Skill、MCP、工作流和 Agent 统一登记，按研发环节下发到每个人手里的 Claude Code、Codex、OpenCode……再把用得好不好带回来。</p>
+      <div class="cta">
+        <a class="btn primary" href="#login" data-login>登录工作台 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="#arch">看它怎么工作</a>
+        <a class="btn star" data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener"><span class="ico" data-icon="star"></span>在 GitHub 上 Star<span class="n" data-stars hidden></span><span class="sr">（新窗口打开）</span></a>
+      </div>
+      <ul class="legend" aria-label="五种资源类型">
+        <li><svg viewBox="0 0 16 16" class="landing-style-0"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z" fill="currentColor"/></svg>Skill</li>
+        <li><svg viewBox="0 0 16 16" class="landing-style-1"><path d="M4.5 2h7L15 8l-3.5 6h-7L1 8z" fill="currentColor"/></svg>MCP</li>
+        <li><svg viewBox="0 0 16 16" class="landing-style-2"><rect x="1" y="5.5" width="14" height="5" fill="currentColor"/></svg>工作流</li>
+        <li><svg viewBox="0 0 16 16" class="landing-style-3"><path d="M8 1.5 15 14H1z" fill="currentColor"/></svg>Agent</li>
+        <li><svg viewBox="0 0 16 16" class="landing-style-4"><ellipse cx="8" cy="8" rx="7" ry="4.2" fill="currentColor"/></svg>知识库</li>
+      </ul>
+    </div>
+    <a class="scroll-hint tag" href="#act-1"><i></i>向下滚动 · 先看团队卡在哪</a></div>
+
+    <article class="act" data-act="1" id="act-1"><div class="cap">
+      <p class="cap-k"><b>01</b><span class="tag">问题 · 团队卡在哪</span></p>
+      <h2>工具在个人手里，<br>研发却是团队的事</h2>
+      <ul class="pains">
+        <li><b>各配各的</b><span>同一个 Jira MCP，在 Claude Code、Codex、公司采购的工具里各配一遍；新人入职，半天在配环境。</span></li>
+        <li><b>沉淀不下来</b><span>调好的 Skill 躺在个人的 <code>~/.claude</code> 里，靠群里转发压缩包，十个人写出十个版本。</span></li>
+        <li><b>密钥乱贴</b><span>为了让 MCP 跑起来，个人令牌明文写进配置、贴进对话、提交进仓库。</span></li>
+        <li><b>好坏没人知道</b><span>推下去一批 Skill，哪个在报错、哪个让 AI 反复返工，只能挨个去问。</span></li>
+      </ul>
+    </div></article>
+
+    <article class="act" data-act="2" id="act-2"><div class="cap">
+      <p class="cap-k"><b>02</b><span class="tag">方案 · 入库</span></p>
+      <h2>进同一个库，<br>先过检查</h2>
+      <p>Skill、MCP、工作流、Agent 放进一个 Git 仓库，走评审、带版本：十个版本归成一份。</p>
+      <ul><li>入库检查拦住明文密钥和危险命令，被拦下的不会发到任何人手里</li><li>保存只是草稿，发布才下发；回滚就是再发一版</li></ul>
+    </div></article>
+
+    <article class="act" data-act="3" id="act-3"><div class="cap">
+      <p class="cap-k"><b>03</b><span class="tag">方案 · 下发</span></p>
+      <h2>写一次，<br>发到每一种工具</h2>
+      <p>适配器把同一份资源翻译成每个工具自己的格式，按研发环节分必装、推荐、可选三档。</p>
+      <ul><li>工具不支持的形态自动降级：Codex 没有斜杠命令，工作流改以同名的 Skill 下发</li><li>换工具不丢沉淀，新工具只加一份适配档案</li></ul>
+    </div></article>
+
+    <article class="act" data-act="4" id="act-4"><div class="cap">
+      <p class="cap-k"><b>04</b><span class="tag">方案 · 回流</span></p>
+      <h2>用得好不好，<br>带回来</h2>
+      <p>回到平台的只有元数据：用了哪个资源、成功还是失败、耗时。</p>
+      <ul><li>报错率越线的资源自动生成问题线索，交给维护它的人</li><li>不采提问、代码和调用内容；默认关闭，每台电脑都能单独关</li></ul>
+    </div></article>
+  </div>
+</section>
+
+<!-- 概要：不靠 JS、不靠画布的纯文字介绍，读屏、搜索引擎和 AI 爬虫读到的第一段完整说明。和 FAQ 第一条、JSON-LD 的 description 说的是同一件事 -->
+<section class="sheet about" id="about" aria-labelledby="about-h"><div class="wrap">
+  <h2 class="tag" id="about-h"><span data-b="name">Rigdepot</span> 是什么</h2>
+  <div class="about-in">
+    <p class="about-def"><span data-b="name">Rigdepot</span> 是一个面向使用 AI 编码 Agent 的软件团队的开源工具：把团队的 Skill、MCP、工作流和 Agent 放在一个 Git 仓库里，装进每个人电脑上的 Claude Code、Codex 和 OpenCode；写入之前先给你看每一处改动，要撤销时能全部撤回。</p>
+    <dl class="facts">
+      <div><dt>解决什么</dt><dd>同一个 MCP 在每个工具、每个人那里各配一遍；调好的 Skill 沉淀不下来；令牌贴进配置文件；哪些资源好用、哪些总出错，没人知道。</dd></div>
+      <div><dt>支持的工具</dt><dd>Claude Code、Codex、OpenCode，各自在真实工具上验证过</dd></div>
+      <div><dt>安装</dt><dd><ul class="cmds">
+        <li><span>macOS / Linux</span><code>brew install --cask code2rich/tap/rigdepot</code></li>
+        <li><span>Windows（预览）</span><code>scoop bucket add code2rich https://github.com/code2rich/scoop-bucket</code><code>scoop install code2rich/rigdepot</code></li>
+        <li><span>脚本：下载、读一遍、再运行</span><code>curl -fsSLO https://raw.githubusercontent.com/code2rich/rigdepot/main/scripts/install.sh</code><code>sh install.sh</code></li>
+      </ul></dd></div>
+      <div><dt>协议与源码</dt><dd>Apache-2.0，免费 · <a data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">github.com/code2rich/rigdepot<span class="sr">（新窗口打开）</span></a> · 当前版本 <span data-b="version">v0.2.0</span></dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="sheet" id="arch"><div class="wrap">
+  <header class="sec-h"><p class="tag"><b>05</b>架构</p><h2>一个 Git 仓库，<br>一个本机命令行，<br>服务端可选</h2>
+    <p>内容的事实源是 Git；<code>rgd</code> 在每个人的电脑上把它写进各个 AI 工具；服务端只增加团队需要的管理能力。AI 用到 MCP 时，从你的电脑直连目标系统。</p></header>
+
+  <div class="arch" id="arch-map">
+    <svg class="arch-wires" id="arch-wires" aria-hidden="true"></svg>
+    <div class="an an-repo" data-node="repo" data-f="bypass">
+      <p class="an-k"><b>A</b><span class="tag">资源仓库 · Git</span></p>
+      <h3>事实源</h3>
+      <p>资源以文件存在，走代码评审，带版本发布</p>
+      <ul class="an-files">
+        <li class="landing-style-5">skills/</li><li class="landing-style-6">mcp/</li><li class="landing-style-7">workflows/</li><li class="landing-style-8">agents/</li><li class="landing-style-9">knowledge/</li><li class="cfg">rigdepot.yaml</li>
+      </ul>
+    </div>
+    <div class="an an-srv" data-node="srv" data-f="key data">
+      <p class="an-k"><b>B</b><span class="tag">服务端 · 可选</span></p>
+      <h3>团队能力</h3>
+      <p>自部署一个，模块按需打开</p>
+      <ul class="an-mods">
+        <li><b>目录</b><span>按环节、范围找</span></li><li><b>版本</b><span>发布才下发</span></li><li><b>审核</b><span>共享前过人</span></li>
+        <li data-f="key"><b>密钥</b><span>加密，只发本人</span></li><li data-f="data"><b>洞察</b><span>只有元数据</span></li><li><b>审计</b><span>只追加</span></li>
+      </ul>
+    </div>
+    <div class="an an-cli" data-node="cli" data-f="bypass key data">
+      <p class="an-k"><b>C</b><span class="tag">本机 · 命令行</span></p>
+      <h3><code>rgd</code></h3>
+      <p>Go 单文件，没有运行时依赖</p>
+      <ul class="an-cmds">
+        <li><code>sync --plan</code><span>计划</span></li><li><code>sync</code><span>写入</span></li><li><code>uninstall</code><span>撤销</span></li><li><code>~/.rigdepot/</code><span>清单</span></li>
+      </ul>
+      <p class="an-note" data-f="key"><i aria-hidden="true"></i>密钥在用到的那一刻注入，不落进配置文件</p>
+    </div>
+    <div class="an an-tools" data-node="tools" data-f="bypass">
+      <p class="an-k"><b>D</b><span class="tag">适配器 · 每种工具一份</span></p>
+      <h3>各 AI 工具</h3>
+      <ul class="an-tl">
+        <li><b>Claude Code</b><span>Skill · 斜杠命令 · MCP</span></li><li class="down"><b>Codex</b><span>工作流降级为 Skill</span></li><li><b>OpenCode</b><span>Skill · 命令 · MCP</span></li><li class="more"><b>你在用的</b><span>加一份适配档案</span></li>
+      </ul>
+    </div>
+    <div class="an an-own" data-node="own" data-f="data">
+      <p class="an-k"><span class="tag">你们自己的系统</span></p>
+      <p>Jira · GitLab · Confluence · 测试环境</p>
+    </div>
+    <span class="aw-l" data-w="pull">拉取</span>
+    <span class="aw-l" data-w="down" data-f="key">下发</span>
+    <span class="aw-l" data-w="write">写入</span>
+    <span class="aw-l long" data-w="bypass" data-f="bypass">没有服务端时，<code>rgd sync --repo</code> 直接读 Git</span>
+    <span class="aw-l long" data-w="back" data-f="data">回流 · 只有元数据：资源、成败、耗时</span>
+    <span class="aw-l" data-w="direct" data-f="data">MCP 直连 · 不经平台</span>
+  </div>
+
+  <ol class="arch-pts">
+    <li data-focus="bypass" tabindex="0"><span class="tag">01</span><h3>没有服务端也能用</h3><p>个人和小组只要一个 Git 仓库和命令行。服务端加的是范围、审核、密钥、洞察和审计。</p></li>
+    <li data-focus="data" tabindex="0"><span class="tag">02</span><h3>平台不看内容</h3><p>回流的只有元数据；提问、代码、调用参数和返回不出你的电脑，MCP 也不经平台转发。</p></li>
+    <li data-focus="key" tabindex="0"><span class="tag">03</span><h3>密钥只在本机注入</h3><p>资源只声明「需要什么」，每个人提供自己的值；用到时由 <code>rgd</code> 注入，AI 读得到的地方没有明文。</p></li>
+  </ol>
+</div></section>
+
+<section class="sheet" id="cases"><div class="wrap">
+  <header class="sec-h"><p class="tag"><b>06</b>实例演示</p><h2>四个场景，<br>看它实际怎么走</h2>
+    <p>每个场景都能一步步点。场景 1 至 3 的输出是 <span data-b="version">v0.2.0</span> 的 <code>rgd</code> 在一台电脑上真实跑出来的原文，资源来自开源仓库里的示例；场景 4 的使用洞察在路线图上，还没有发布，数据是示意。公司和人名都是虚构的「示例科技」。</p></header>
+
+  <article class="case case-plan" id="plan">
+    <div class="case-h">
+      <p class="case-k"><b>1</b><span class="tag">同步到这台电脑</span></p>
+      <h3>写进你电脑之前，<br>先给你看清单</h3>
+      <p><code>rgd sync --plan</code> 在临时目录里把适配器真实跑一遍，再和现状做 diff，什么都不改。点清单顶上的三个时刻，再勾掉「同意修改全局配置」看看有什么不同。</p>
+      <ul class="case-pts"><li><b>写之前可预览</b>预览和实际写入走同一段代码</li><li><b>写过的都可撤</b><code>rgd uninstall</code> 只撤清单上的</li><li><b>不静默改全局配置</b>只增删带 <code>rgd-</code> 前缀的条目，先备份、先问你</li></ul>
+    </div>
+    <div class="plan" id="planbox">
+      <div class="plan-top">
+        <div class="plan-tabs" role="tablist" aria-label="同一份清单的三个时刻">
+          <button role="tab" aria-selected="true" data-mode="plan" id="tab-plan" aria-controls="plan-out"><span class="tag">1 预览</span><code>rgd sync --plan</code></button>
+          <button role="tab" aria-selected="false" data-mode="sync" id="tab-sync" aria-controls="plan-out" tabindex="-1"><span class="tag">2 写入</span><code>rgd sync</code></button>
+          <button role="tab" aria-selected="false" data-mode="undo" id="tab-undo" aria-controls="plan-out" tabindex="-1"><span class="tag">3 撤掉</span><code>rgd uninstall</code></button>
+        </div>
+      </div>
+      <div class="plan-out" id="plan-out" role="tabpanel" aria-labelledby="tab-plan" aria-live="polite">
+        <noscript><pre>$ rgd sync --plan --repo ./resources
+检测到 AI 工具：Claude Code 2.1.330 · Codex 0.172.0 · OpenCode 2.4.1
+将要写入  共 13 处 · 什么都还没改
+
+新文件和目录（全部以 rgd- 开头）
++ ~/.claude/commands/rgd-change-to-merge.md           新文件
++ ~/.claude/skills/rgd-code-review/                   新目录 · 1 个文件 · OpenCode 也从这里读
++ ~/.claude/skills/rgd-unit-testing/                  新目录 · 3 个文件 · OpenCode 也从这里读
++ ~/.agents/skills/rgd-change-to-merge/               新目录 · 1 个文件 · 这个工具没有斜杠命令，工作流以同名的 Skill 下发
++ ~/.agents/skills/rgd-code-review/                   新目录 · 1 个文件
++ ~/.agents/skills/rgd-unit-testing/                  新目录 · 3 个文件
++ ~/.config/opencode/commands/rgd-change-to-merge.md  新文件
+
+需要你同意：修改全局配置（原文件先备份到 ~/.rigdepot/backup/）
+~ ~/.claude.json                                      mcpServers.rgd-gitlab：新增
+~ ~/.claude.json                                      mcpServers.rgd-jira：新增
+~ ~/.codex/config.toml                                mcp_servers.rgd-gitlab：新增
+~ ~/.codex/config.toml                                mcp_servers.rgd-jira：新增
+~ ~/.config/opencode/opencode.json                    mcp.servers.rgd-gitlab：新增
+~ ~/.config/opencode/opencode.json                    mcp.servers.rgd-jira：新增
+
+不会改：你自己的技能、你自己的 MCP、钩子（默认不装）、项目目录
+运行「rgd sync --repo ./resources」照此写入；「rgd sync --repo ./resources --skip-global」只写新文件</pre></noscript>
+      </div>
+      <p class="plan-foot tag">rgd v0.2.0 的真实输出 · 示例仓库 examples/resources · 本机的 Claude Code、Codex、OpenCode</p>
+    </div>
+  </article>
+
+  <article class="case" id="case-check">
+    <div class="case-h">
+      <p class="case-k"><b>2</b><span class="tag">入库检查</span></p>
+      <h3>一个 Skill 带着明文令牌提交，<br>被拦在库外</h3>
+      <p>检查是确定性的规则，不靠模型判断，本机和服务端跑的是同一份。没通过的版本不会发到任何人手里。</p>
+    </div>
+    <div class="term" data-steps>
+      <div class="term-bar">
+        <div class="steps" role="tablist" aria-label="入库检查的四步">
+          <button role="tab" aria-selected="true"><b>1</b>提交</button><button role="tab" aria-selected="false" tabindex="-1"><b>2</b>检查</button><button role="tab" aria-selected="false" tabindex="-1"><b>3</b>修正</button><button role="tab" aria-selected="false" tabindex="-1"><b>4</b>发布</button>
+        </div>
+        <button class="step-next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="term-body">
+        <div class="step" role="tabpanel">
+          <p class="ln cmd"><i>$</i>git push origin skill/jira-triage</p>
+          <p class="ln dim">新增 skills/jira-triage/ · 2 个文件 · 合并请求 !214</p>
+          <div class="file">
+            <p class="file-h"><code>skills/jira-triage/SKILL.md</code><span>新文件 · 18 行</span></p>
+            <ol class="code">
+              <li><i>2</i><code>name: jira-triage</code></li>
+              <li class="mark-warn"><i>3</i><code>description: 处理 Jira 工单</code></li>
+              <li class="gap"><i>⋯</i><code></code></li>
+              <li><i>14</i><code>## 怎么连 Jira</code></li>
+              <li><i>16</i><code>调接口时带上这个请求头：</code></li>
+              <li class="mark-bad"><i>17</i><code>Authorization: Bearer &lt;40 位随机字符&gt;</code></li>
+              <li><i>18</i><code>地址：https://jira.example.com/rest/api/2</code></li>
+            </ol>
+          </div>
+          <p class="ln dim">→ 合并请求触发入库检查</p>
+        </div>
+        <div class="step" role="tabpanel">
+          <p class="ln cmd"><i>$</i>rgd check skills/jira-triage</p>
+          <p class="ln dim">检查了 skills/jira-triage 里的 1 个资源，规则集 v1</p>
+          <div class="chk">
+            <p class="warn"><i>!</i><b>建议修复</b><span>description</span><code>SKILL.md:3</code><em>描述说了这个技能做什么，没说什么时候用。加一句「在……时使用」。</em></p>
+            <p class="warn"><i>!</i><b>建议修复</b><span>description</span><code>SKILL.md:3</code><em>描述只有 10 个字，至少要 20 个字，AI 工具才知道什么时候用它。</em></p>
+            <p class="bad"><i>✗</i><b>必须修复</b><span>secrets</span><code>SKILL.md:17</code><em>一段 40 个字符的随机字符串，可能是凭证。改为用 ${secret:名字} 引用个人密钥。</em></p>
+          </div>
+          <p class="ln dim">必须修复 1 项 · 建议修复 2 项 · 退出码 4</p>
+          <p class="verdict bad"><b>发布被拦下</b>有「必须修复」问题的资源不能发布。这个版本不会发到任何人手里。</p>
+        </div>
+        <div class="step" role="tabpanel">
+          <p class="ln dim">作者照提示改两处，再推一次</p>
+          <div class="file">
+            <p class="file-h"><code>SKILL.md</code><span>2 处修改</span></p>
+            <ol class="code diff">
+              <li class="del"><i>−</i><code>description: 处理 Jira 工单</code></li>
+              <li class="add"><i>+</i><code>description: 分诊新进的 Jira 缺陷：查重、补全复现步骤、建议负责模块。用户说「看看这个缺陷」时使用</code></li>
+              <li class="del"><i>−</i><code>调接口时带上这个请求头：</code></li>
+              <li class="del"><i>−</i><code>Authorization: Bearer &lt;40 位随机字符&gt;</code></li>
+              <li class="add"><i>+</i><code>调接口时带上这个请求头（令牌由 rgd 在本机填入，这里不写）：</code></li>
+              <li class="add"><i>+</i><code>Authorization: Bearer ${secret:JIRA_API_TOKEN}</code></li>
+            </ol>
+          </div>
+          <div class="file">
+            <p class="file-h"><code>rigdepot.yaml</code><span>仓库里定义一次：叫什么、去哪拿，不写值</span></p>
+            <ol class="code plain">
+              <li><code>secrets:</code></li>
+              <li><code>  JIRA_API_TOKEN:</code></li>
+              <li><code>    label: Jira API 令牌</code></li>
+              <li><code>    howto: Jira → 个人设置 → 安全 → API 令牌</code></li>
+            </ol>
+          </div>
+        </div>
+        <div class="step" role="tabpanel">
+          <p class="ln cmd"><i>$</i>rgd check skills/jira-triage</p>
+          <p class="ln dim">检查了 skills/jira-triage 里的 1 个资源，规则集 v1</p>
+          <div class="chk"><p class="ok"><i>✓</i><b>通过</b><span>没有要修的。</span></p></div>
+          <p class="ln dim">退出码 0 · 服务端发布前跑的是同一份规则集</p>
+          <div class="pub">
+            <p class="pub-h"><span class="dot"></span><b>jira-triage</b><span class="tag">已发布 · 商城 · 必装</span></p>
+            <dl><div><dt>评审</dt><dd>合并请求 !214 已通过，导入为新版本</dd></div><div><dt>下发</dt><dd>商城的成员下次 <code>rgd sync</code> 时收到</dd></div><div><dt>密钥</dt><dd>文件里只有 <code>${secret:JIRA_API_TOKEN}</code> 这个引用；每个人用 <code>rgd secret set JIRA_API_TOKEN</code> 设自己的值，只存在自己的电脑上</dd></div></dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="case" id="case-adapt">
+    <div class="case-h">
+      <p class="case-k"><b>3</b><span class="tag">一份工作流，各自落地</span></p>
+      <h3>同一个「从改动到合并」，<br>落成每个工具认识的样子</h3>
+      <p>工作流只写一次。Claude Code 和 OpenCode 里是一条斜杠命令；Codex 没有斜杠命令，就降级成同名的 Skill。步骤不写进这些文件：AI 每次运行 <code>rgd flow next</code> 只拿到一步，上一步的检查没过，就拿不到下一步。</p>
+    </div>
+    <div class="term adapt" data-steps>
+      <div class="term-bar">
+        <div class="steps" role="tablist" aria-label="落到哪个工具">
+          <button role="tab" aria-selected="true">Claude Code</button><button role="tab" aria-selected="false" tabindex="-1">Codex</button><button role="tab" aria-selected="false" tabindex="-1">OpenCode</button><button role="tab" aria-selected="false" tabindex="-1">rgd flow next</button>
+        </div>
+        <button class="step-next" type="button" aria-label="下一个">下一个<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="adapt-in">
+        <div class="adapt-src">
+          <p class="tag">源文件 · 只写一次（节选）</p>
+          <div class="file">
+            <p class="file-h"><code>workflows/change-to-merge.yaml</code></p>
+            <ol class="code plain"><li><code>meta:</code></li><li><code>  name: 从改动到合并</code></li><li><code>  summary: 补单元测试 → 提交前自查 → 由人确认后再提合并请求</code></li><li><code>  try: /rgd-change-to-merge SHOP-1287</code></li><li><code>steps:</code></li><li><code>  - use: unit-testing</code></li><li><code>    checks:</code></li><li><code>      - { text: 单元测试全部通过, by: command, run: "./gradlew test -q" }</code></li><li><code>  - use: code-review</code></li><li><code>    checks:</code></li><li><code>      - { text: 自查结论已由人确认, by: human }</code></li><li><code>    forbid: [推送代码, 提交合并请求]</code></li><li><code>    then: confirm</code></li></ol>
+          </div>
+        </div>
+        <div class="adapt-arrow" aria-hidden="true"><span></span></div>
+        <div class="term-body">
+          <div class="step" role="tabpanel">
+            <p class="tag">落到 Claude Code · 斜杠命令</p>
+            <ul class="tree"><li class="dir">~/.claude/</li><li class="dir l1">commands/</li><li class="l2 new">rgd-change-to-merge.md<span>新文件</span></li><li class="dir l1">skills/</li><li class="l2 had">rgd-unit-testing/<span>它用到的 Skill，同一次同步装上</span></li><li class="l2 had">rgd-code-review/<span>同上</span></li></ul>
+            <ol class="code plain out"><li><code>---</code></li><li class="hi"><code>description: "补单元测试 → 提交前自查 → 由人确认后再提合并请求 — 改完一个任务，准备提合并请求时 (workflow 从改动到合并, 2 steps)"</code></li><li><code>---</code></li><li><code># 从改动到合并</code></li><li><code>The workflow has 2 steps. You do not get them all at once: the command line hands them out one at a time, and only once the checks of the step before have passed.</code></li><li><code>1. In the project's directory, run:</code></li><li><code>   rgd flow next change-to-merge</code></li></ol>
+            <p class="how"><span class="tag">怎么用</span>输入 <code>/rgd-change-to-merge SHOP-1287</code></p>
+          </div>
+          <div class="step" role="tabpanel">
+            <p class="tag">落到 Codex · <b class="down">降级为 Skill</b></p>
+            <ul class="tree"><li class="dir">~/.agents/skills/</li><li class="l1 new">rgd-change-to-merge/SKILL.md<span>新目录 · 这个工具没有斜杠命令，工作流以同名的 Skill 下发</span></li><li class="l1 had">rgd-unit-testing/<span>它用到的 Skill</span></li><li class="l1 had">rgd-code-review/<span>同上</span></li></ul>
+            <ol class="code plain out"><li><code>---</code></li><li><code>name: "rgd-change-to-merge"</code></li><li><code>description: "补单元测试 → 提交前自查 → 由人确认后再提合并请求 — 改完一个任务，准备提合并请求时 (workflow 从改动到合并, 2 steps)"</code></li><li><code>---</code></li><li><code># 从改动到合并</code></li><li class="hi"><code>This is a workflow. Follow it when the person asks for "从改动到合并" or names `rgd-change-to-merge`.</code></li><li><code>1. In the project's directory, run:</code></li><li><code>   rgd flow next change-to-merge</code></li></ol>
+            <p class="how"><span class="tag">怎么用</span>对它说「从改动到合并」，或点名 <code>rgd-change-to-merge</code></p>
+          </div>
+          <div class="step" role="tabpanel">
+            <p class="tag">落到 OpenCode · 命令</p>
+            <ul class="tree"><li class="dir">~/.config/opencode/</li><li class="dir l1">commands/</li><li class="l2 new">rgd-change-to-merge.md<span>新文件 · 和 Claude Code 的那份逐字节相同</span></li><li class="dir">~/.claude/skills/</li><li class="l1 had">rgd-unit-testing/<span>OpenCode 也从这里读，不再写第二份</span></li></ul>
+            <ol class="code plain out"><li><code>---</code></li><li class="hi"><code>description: "补单元测试 → 提交前自查 → 由人确认后再提合并请求 — 改完一个任务，准备提合并请求时 (workflow 从改动到合并, 2 steps)"</code></li><li><code>---</code></li><li><code># 从改动到合并</code></li><li><code>The workflow has 2 steps. You do not get them all at once: the command line hands them out one at a time, and only once the checks of the step before have passed.</code></li><li><code>1. In the project's directory, run:</code></li><li><code>   rgd flow next change-to-merge</code></li></ol>
+            <p class="how"><span class="tag">怎么用</span>输入 <code>/rgd-change-to-merge SHOP-1287</code></p>
+          </div>
+          <div class="step" role="tabpanel">
+            <p class="tag">AI 在项目目录里运行</p>
+            <p class="ln cmd"><i>$</i>rgd flow next change-to-merge</p>
+            <ol class="code plain out"><li class="hi"><code>从改动到合并 · 第 1 步（共 2 步）</code></li><li><code>  用 Skill rgd-unit-testing（单元测试） 来做</code></li><li><code>  还会用到 知识库 rgd-eng-handbook（研发规范手册） —— 这台电脑上没装：请本人运行「rgd enable eng-handbook」再同步</code></li><li><code>  这一步结束时的检查项：</code></li><li><code>    - 新增和改动的逻辑都有单元测试 · 由你自查：给出证据</code></li><li><code>    - 单元测试全部通过 · 由 rgd 执行：./gradlew test -q</code></li><li><code>只做这一步。做完后运行「rgd flow next change-to-merge」。</code></li></ol>
+            <p class="how"><span class="tag">接下来</span>做完这一步再运行一次：命令类的检查由 <code>rgd</code> 自己跑，自查的要附 <code>--evidence</code>，要人确认的只在本人说「可以」之后加 <code>--confirmed</code></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="case" id="case-friction">
+    <div class="case-h">
+      <p class="case-k"><b>4</b><span class="tag">回流与问题线索 · 路线图，尚未发布</span></p>
+      <h3>一个 MCP 报错率越过阈值，<br>自动开出一条问题线索</h3>
+      <p>每次调用只回流几个字段。报错率连续越线，系统把证据整理成线索交给维护人；修好之后线索自己关掉。</p>
+    </div>
+    <div class="term fr" data-steps>
+      <div class="term-bar">
+        <div class="steps" role="tablist" aria-label="从回流到修复的四步">
+          <button role="tab" aria-selected="true"><b>1</b>回流</button><button role="tab" aria-selected="false" tabindex="-1"><b>2</b>越线</button><button role="tab" aria-selected="false" tabindex="-1"><b>3</b>线索</button><button role="tab" aria-selected="false" tabindex="-1"><b>4</b>修复</button>
+        </div>
+        <button class="step-next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="fr-in">
+        <figure class="fr-chart">
+          <figcaption><span class="tag">Confluence MCP · 每日报错率</span><b id="fr-now">4.8%</b></figcaption>
+          <svg id="fr-svg" role="img" aria-label="Confluence MCP 近 14 天的每日报错率折线：前 6 天在 5% 上下，之后升到 34.5%，越过 30% 的阈值；发布修复后回落到 6% 以下。"></svg>
+        </figure>
+        <div class="term-body">
+          <div class="step" role="tabpanel">
+            <p class="tag">每次调用回流的全部字段</p>
+            <ol class="ev">
+              <li><time>09:12:04</time><code>mcp/confluence</code><span>Claude Code</span><b class="bad">失败</b><span>10.0s · 超时</span></li>
+              <li><time>09:12:31</time><code>mcp/jira</code><span>Codex</span><b class="ok">成功</b><span>0.8s</span></li>
+              <li><time>09:13:02</time><code>mcp/confluence</code><span>Codex</span><b class="bad">失败</b><span>10.0s · 超时</span></li>
+              <li><time>09:13:40</time><code>skill/unit-testing</code><span>OpenCode</span><b class="ok">成功</b><span>41s</span></li>
+              <li><time>09:14:11</time><code>mcp/confluence</code><span>OpenCode</span><b class="bad">失败</b><span>0.3s · 401</span></li>
+            </ol>
+            <p class="blind-note">没有提问、没有代码、没有调用参数和返回内容。</p>
+          </div>
+          <div class="step" role="tabpanel">
+            <p class="tag">近 7 天</p>
+            <dl class="fr-stats"><div><dt>调用</dt><dd>412</dd></div><div><dt>报错</dt><dd>142</dd></div><div><dt>报错率</dt><dd class="bad">34.5%</dd></div><div><dt>阈值</dt><dd>30%</dd></div></dl>
+            <p class="verdict warn"><b>越线</b>连续 3 天高于阈值，涉及 63 人。</p>
+          </div>
+          <div class="step" role="tabpanel">
+            <div class="clue">
+              <p class="clue-h"><span class="tag">问题线索 #42 · 系统自动 · 高</span></p>
+              <h4>Confluence MCP 经常连不上</h4>
+              <p>近 7 天使用 412 次，报错 142 次，报错率 34.5%，超过阈值 30%。涉及 63 人。</p>
+              <ul><li><b>118</b>连接超时（10 秒）</li><li><b>24</b>401 未授权</li></ul>
+              <p class="clue-f"><span>交给维护人 · 平台组</span><span>附：按工具、按版本的分布</span></p>
+            </div>
+          </div>
+          <div class="step" role="tabpanel">
+            <div class="pub">
+              <p class="pub-h"><span class="dot"></span><b>confluence v5</b><span class="tag">已发布</span></p>
+              <dl><div><dt>改了</dt><dd>超时从 10 秒调到 30 秒；令牌过期时提示重新配置，不再报 401</dd></div><div><dt>结果</dt><dd>报错率回到 6% 以下</dd></div><div><dt>线索</dt><dd>#42 连续 3 天低于阈值，自动关闭</dd></div></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</div></section>
+
+<section class="sheet" id="try"><div class="wrap"><header class="sec-h"><p class="tag">团队工作台</p><h2>团队的 AI 资源，<br>现在开始使用。</h2><p>使用 Rigdepot 独立账号登录，浏览已发布的技能，并接入你正在使用的 AI 编码工具。</p></header><button type="button" class="btn primary" data-login>登录 Rigdepot</button></div></section>
+
+<section class="sheet" id="open"><div class="wrap">
+  <header class="sec-h"><p class="tag"><b>08</b>开源与参与</p><h2>完全开源，<br>现在说的话会写进去</h2>
+    <p>整个项目 Apache-2.0：可以自部署、商用、fork。没有付费版，也没有只对付费用户开放的接口；可选模块只是默认关闭，打开不需要任何授权。代码由 Agent 编写、评审和发版，人负责方向和拍板，被采纳的反馈会变成任务。</p></header>
+  <div class="open2">
+    <dl class="terms">
+      <div><dt>协议</dt><dd>Apache-2.0</dd></div><div><dt>自部署</dt><dd>可以</dd></div><div><dt>商用</dt><dd>可以</dd></div><div><dt>Fork</dt><dd>可以</dd></div><div><dt>付费版</dt><dd>没有</dd></div>
+    </dl>
+    <ol class="join">
+      <li><span class="tag"></span><div><b>源码在 GitHub，<span data-b="version">v0.2.0</span> 已发布</b><p>命令行 <code>rgd</code> 和服务端 <code>rgd-server</code> 都可以装了。macOS / Linux 用 Homebrew：<code>brew install --cask code2rich/tap/rigdepot</code>；Windows 用 Scoop；也可以从你们自己部署的服务端安装。各平台的安装包、校验和、容器镜像在发布页。</p><a class="link-arrow" data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">看源码<span class="sr">（新窗口打开）</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a> <a class="link-arrow" data-link="releases" href="https://github.com/code2rich/rigdepot/releases/latest" target="_blank" rel="noopener">下载与发版说明<span class="sr">（新窗口打开）</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a></div></li>
+      <li data-community="discord" hidden><span class="tag"></span><div><b>来 Discord 聊</b><p>日常交流、随手冒出的想法、每天的开发进展都在这里。想到什么直接说，比整理成一条正式反馈轻松。</p><a class="link-arrow" data-community="discord" hidden target="_blank" rel="noopener"><span class="ico" data-icon="discord"></span>加入 Discord<span class="sr">（新窗口打开）</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a></div></li>
+      <li><span class="tag"></span><div><b>说说你们团队卡在哪</b><p>用哪些工具、多少人、最头疼哪一步。你在用的工具不在上面，也告诉我们：给它写一份适配档案就是你的第一个合并请求，步骤在仓库的 CONTRIBUTING 里。</p><a class="link-arrow" href="#login" data-login>提反馈 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></li>
+    </ol>
+  </div>
+
+  <div class="star-cta">
+    <p><b>觉得有用，就在 GitHub 上点个 Star。</b>这能帮更多团队看到它。</p>
+    <a class="btn star" data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener"><span class="ico" data-icon="star"></span>Star<span class="n" data-stars hidden></span><span class="sr">（新窗口打开）</span></a>
+  </div>
+
+  <div class="faq" id="faq">
+    <h2 class="tag">常见问题</h2>
+    <details><summary>Rigdepot 是什么？</summary><p><span data-b="name">Rigdepot</span> 是一个面向使用 AI 编码 Agent 的软件团队的开源工具：它把团队的 Skill、MCP、工作流和 Agent 放在一个 Git 仓库里，用本机命令行 <code>rgd</code> 装进每个人电脑上的 Claude Code、Codex 和 OpenCode，写入之前先给你看每一处改动，要撤销时能全部撤回。可选的自部署服务端再加上权限范围、个人密钥、评审、审计和反馈。</p></details>
+    <details><summary>和自己手动维护 ~/.claude 这些配置有什么区别？</summary><p>手动维护时，同一个 MCP 要在每个工具、每个人那里各配一遍，格式各不相同，版本对不上，令牌常常直接写进配置文件。用 <span data-b="name">Rigdepot</span>，资源只在一个 Git 仓库里写一次，走评审、带版本；<code>rgd</code> 按每个工具自己的格式写进去：先用 <code>rgd sync --plan</code> 预览，每一处写入都记进本机清单，全局配置里只增删带前缀的条目、改之前先备份并问你，你自己设置的值不会被覆盖；个人密钥只在本机注入。</p></details>
+    <details><summary>支持哪些 AI 编码工具？</summary><p><span data-b="version">v0.2.0</span> 支持 Claude Code、Codex 和 OpenCode，每一个都在真实工具上验证过。工具不支持的形态会降级并告诉你：比如 Codex 没有斜杠命令，工作流就以同名的 Skill 下发。只有这台电脑上装了的工具才会被写入，<code>--tool</code> 可以只同步其中几个。更多工具的适配器在路线图上。命令行支持 macOS、Linux 和 Windows，Windows 在这个版本里是预览，已知的限制写在<a href="https://github.com/code2rich/rigdepot/releases/latest" target="_blank" rel="noopener">发版说明<span class="sr">（新窗口打开）</span></a>里。</p></details>
+    <details><summary>一定要部署服务端吗？</summary><p>不用。<code>rgd sync --repo</code> 直接从任何一个你能 clone 的 Git 仓库（或本地目录）安装，预览、状态和漂移检查、入库检查、卸载都能用。团队需要统一登记、权限范围、个人密钥、评审、审计和反馈时，再自部署服务端 <code>rgd-server</code>（Docker Compose、容器镜像，或 Debian / RPM 包）。</p></details>
+    <details><summary>怎么卸载？</summary><p><code>rgd uninstall</code> 按本机清单把它写过的每一处撤回，别的什么都不动。然后删掉命令行本身：Homebrew 装的用 <code>brew uninstall --cask rigdepot</code>，Scoop 装的用 <code>scoop uninstall rigdepot</code>，脚本装的删掉 <code>~/.local/bin/rgd</code>。</p></details>
+    <details><summary>开源吗？收费吗？</summary><p>完全开源，Apache-2.0，免费：可以自部署、商用、fork。没有付费版，也没有只对付费用户开放的接口；可选模块只是默认关闭，打开不需要任何授权。源码在 <a href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">GitHub<span class="sr">（新窗口打开）</span></a>。</p></details>
+    <details><summary>和 AI 工具官方的插件市场有什么不同？</summary><p>官方市场只服务自己一家工具，也没有组织级的范围、密钥、审核和反馈。我们把它们当下发通道：工具有原生插件机制时，适配器优先生成该工具的插件，用它的官方命令安装。</p></details>
+  </div>
+</div></section>
+
+<section class="closing"><div class="wrap">
+  <p class="tag">开放装卸</p>
+  <h2>你的团队，<br>卡在哪一步？</h2>
+  <div class="cta"><a class="btn primary" href="#login" data-login>说说你们的情况 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">在 GitHub 上看源码<span class="sr">（新窗口打开）</span></a></div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div><span data-b="name">Rigdepot</span> · Apache-2.0 · <span data-b="version">v0.2.0</span> · 演示数据均为虚构</div>
+  <nav aria-label="页脚"><a data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">GitHub<span class="sr">（新窗口打开）</span></a><a data-link="releases" href="https://github.com/code2rich/rigdepot/releases/latest" target="_blank" rel="noopener">下载<span class="sr">（新窗口打开）</span></a><a href="#login" data-login>团队工作台</a><a href="#login" data-login>反馈</a><a data-community="discord" hidden target="_blank" rel="noopener">Discord<span class="sr">（新窗口打开）</span></a><a href="assets/landing/assets/LICENSES.txt">第三方许可</a></nav>
+</div></footer>
+
+<dialog id="landing-login" class="landing-login" aria-labelledby="login-heading"><div class="login-panel"><button type="button" id="login-close" class="icon-btn login-close" aria-label="关闭">×</button><p class="tag">RIGDEPOT / 团队工作台</p><h2 id="login-heading">登录 Rigdepot</h2><div id="login-methods"></div><form id="landing-login-form" novalidate><label for="login-username">账号</label><input id="login-username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required><label for="login-password">密码</label><div class="login-password"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button type="button" id="login-password-toggle" class="login-password-toggle" aria-pressed="false" aria-controls="login-password" aria-label="显示密码"><svg class="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></div><button class="btn primary" id="login-submit" type="submit">登录</button></form><p id="login-error" role="alert" aria-live="polite"></p><p class="login-note">第一次用本地账号？打开邀请邮件里的链接设置密码。</p></div></dialog></body></html>

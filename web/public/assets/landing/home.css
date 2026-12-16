@@ -1,0 +1,388 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 The Rigdepot Authors */
+
+/* 落地页专用样式。共用部分（颜色、字体、顶栏、按钮）在 site.css。 */
+
+/* ---------- 舞台：固定的画布 + 滚过去的文字 ---------- */
+.stage { position: relative; background: var(--bg) }
+.stage-view { position: sticky; top: 0; height: 100vh; overflow: hidden }
+.stage-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s var(--ease) }
+.stage.is-live canvas { opacity: 1 }
+.stage.is-cut canvas { transition-duration: .18s }
+.poster { position: absolute; inset: 0; opacity: 0; transition: opacity 1s var(--ease) }
+.poster img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; display: block }
+.stage.is-fallback .poster, .no-js .poster { opacity: 1 }
+.stage-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(var(--shade), .96) 0%, rgba(var(--shade), .9) 30%, rgba(var(--shade), .5) 44%, rgba(var(--shade), 0) 60%), linear-gradient(180deg, rgba(var(--shade), .7) 0, rgba(var(--shade), 0) 110px) }
+.hud { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s var(--ease) .4s }
+.stage.is-live .hud { opacity: 1 }
+.hud, .acts-nav { z-index: 1 }   /* 画面上的文字和阶段导航压在遮罩之上，遮罩只压 3D 画面 */
+.hl { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; visibility: hidden; will-change: transform, opacity }
+.hl > span { display: block; transform: translate(-50%, -50%); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-2) }
+.hl-st > span { padding: 4px 8px 3px; border: 1px solid var(--line-2); background: rgba(var(--shade), .78); color: var(--ink) }
+.hl-fl > span { transform: translate(-100%, -50%); display: flex; align-items: center; gap: 7px; flex-direction: row-reverse }
+.hl-fl i { width: 7px; height: 7px; display: block }
+.hl-q > span { color: var(--bad); padding: 4px 8px 3px; border: 1px solid currentColor; background: rgba(var(--shade), .8); transform: translate(-50%, -160%) }
+.hl-read > .r-in { transform: translate(-50%, -100%); display: grid; justify-items: start; gap: 2px; padding: 0 0 22px 14px; border-left: 1px solid var(--line-2) }
+.hl-read b { font-family: var(--display); font-weight: 800; font-size: 76px; line-height: .9; letter-spacing: .01em; font-variant-numeric: tabular-nums; color: var(--ink) }
+.hl-read b i { font-style: normal; font-size: .5em; margin-left: 3px; color: var(--ink-2) }
+.hl-read .r-sub { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums }
+.hl-read .r-demo { margin-top: 6px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .09em; color: var(--ink-3); border: 1px dashed var(--line-2); padding: 2px 6px }
+
+.acts-nav { position: absolute; left: var(--gut); top: calc(var(--top-h) + 26px); display: flex; gap: 6px; opacity: 0; visibility: hidden; transition: opacity var(--slow) var(--ease), visibility 0s var(--slow) }
+.stage.in-acts .acts-nav { opacity: 1; visibility: visible; transition-delay: 0s }
+.acts-nav a { display: flex; align-items: baseline; gap: 8px; padding: 10px 0 0; min-width: 76px; text-decoration: none; color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--line-2); transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease), min-width var(--slow) var(--ease) }
+.acts-nav a b { font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: .04em }
+.acts-nav a:hover, .acts-nav a[aria-current] { color: var(--ink); border-top-color: var(--ink) }
+.acts-nav a[aria-current] { min-width: 120px }
+
+.stage-flow { position: relative; z-index: 2; margin-top: -100vh; pointer-events: none }
+.hero-in, .cap, .scroll-hint { pointer-events: auto }
+.act { min-height: 140vh; padding: 22vh var(--gut) 0 }
+.act-hero { min-height: 100vh; min-height: 100svh; padding: calc(var(--top-h) + 24px) var(--gut) 72px; display: flex; flex-direction: column; justify-content: center; position: relative }
+.hero-in { max-width: min(760px, 58vw); display: grid; gap: 26px; justify-items: start }
+.eyebrow { display: flex; flex-wrap: wrap; gap: 8px 10px }
+.eyebrow .tag { padding: 5px 9px 4px; border: 1px solid var(--line-2); color: var(--ink-2) }
+.eyebrow .st { border-style: dashed; color: var(--ink-3) }
+h1 { font-size: clamp(40px, 5.7vw, 86px); line-height: 1.07; font-weight: 600; letter-spacing: -.015em; text-wrap: balance }
+.lead { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.75; color: var(--ink-2); max-width: 30em }
+.cta { display: flex; flex-wrap: wrap; gap: 12px }
+.act-hero .cta .btn:not(.primary) { background: var(--bg) }   /* 手机上按钮折行后压在 3D 画面上，给实底 */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; font-size: 13px; color: var(--ink-2) }
+.legend li { display: inline-flex; align-items: center; gap: 7px } .legend svg { width: 12px; height: 12px }
+.scroll-hint { position: absolute; left: var(--gut); bottom: 28px; display: inline-flex; align-items: center; gap: 12px; text-decoration: none }
+.scroll-hint i { width: 1px; height: 30px; background: var(--line-2); position: relative; overflow: hidden }
+.scroll-hint i::after { content: ""; position: absolute; inset: 0; background: var(--ink); animation: drip 2.2s var(--ease) infinite }
+@keyframes drip { from { transform: translateY(-100%) } 60%, to { transform: translateY(100%) } }
+
+.cap { position: sticky; top: 22vh; width: min(450px, 37vw); display: grid; gap: 18px; will-change: opacity }
+.cap-k { display: flex; align-items: flex-end; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line-2) }
+.cap-k b { font-family: var(--display); font-weight: 800; font-size: 84px; line-height: .78; letter-spacing: .01em }
+.cap-k .tag { padding-bottom: 2px; color: var(--ink-2) }
+.cap h2 { font-size: clamp(28px, 2.9vw, 42px); line-height: 1.16; font-weight: 600; letter-spacing: -.01em }
+.cap > p { color: var(--ink-2); font-size: 15.5px }
+.cap ul { display: grid; font-size: 14px; color: var(--ink-2) }
+.cap li { padding: 9px 0 9px 20px; border-top: 1px solid var(--line); position: relative; line-height: 1.6 }
+.cap li::before { content: ""; position: absolute; left: 2px; top: 1.15em; width: 7px; height: 1px; background: var(--ink-3) }
+/* 第 01 段：四个最痛的场面，每条一个短标题 */
+.cap .pains li { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 2px 14px; padding: 11px 0; line-height: 1.6 } .cap .pains li::before { display: none }
+.pains b { color: var(--ink); font-weight: 600 } .pains code { font-size: .9em }
+
+/* ---------- 正文区块 ---------- */
+.sheet .wrap, .closing .wrap, footer.foot .wrap { max-width: 1680px; margin: 0 }
+.sheet { padding: clamp(72px, 10vw, 136px) 0; border-top: 1px solid var(--line); position: relative; background: var(--bg) }
+.sec-h { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px 64px; align-items: end; margin-bottom: clamp(36px, 5vw, 64px) }
+.sec-h .tag { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; color: var(--ink-2) }
+.sec-h .tag b { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .02em; color: var(--ink); line-height: 1 }
+.sec-h .tag::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+.sec-h h2 { font-size: clamp(30px, 4.1vw, 58px); line-height: 1.12; font-weight: 600; letter-spacing: -.015em; text-wrap: balance }
+.sec-h > p:not(.tag) { color: var(--ink-2); max-width: 36em; padding-bottom: 6px }
+.sheet h3 { font-size: 18px; font-weight: 600; line-height: 1.4 }
+
+/* 同步清单：同一份清单的三个时刻 */
+.plan { border: 1px solid var(--line-2); background: var(--panel) }
+.plan-top { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line-2) }
+.plan-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.plan-tabs button { display: grid; gap: 6px; justify-items: start; padding: 16px 20px 15px; text-align: left; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--ink-3); position: relative; transition: color var(--fast) var(--ease), background var(--fast) var(--ease) }
+.plan-tabs button:last-child { border-right: 0 }
+.plan-tabs button code { font-size: 13px; font-weight: 500; color: inherit }
+.plan-tabs button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform var(--slow) var(--ease) }
+.plan-tabs button:hover { color: var(--ink) }
+.plan-tabs button[aria-selected="true"] { color: var(--ink); background: var(--bg) } .plan-tabs button[aria-selected="true"]::after { transform: scaleX(1) }
+.plan-tabs button[aria-selected="true"] .tag { color: var(--ink) }
+.plan-out { padding: 22px 20px 24px; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; min-height: 420px; background: var(--bg) }
+.plan-out pre { margin: 0; white-space: pre-wrap; font: inherit }
+.pl-cmd { color: var(--ink); font-weight: 600; font-size: 13.5px } .pl-cmd span { color: var(--ink-3); margin-right: 10px; font-weight: 400 }
+.pl-sum { margin: 14px 0 6px; color: var(--ink-2); font-family: var(--sans); font-size: 14px } .pl-sum b { color: var(--ink); font-weight: 600; margin-right: 8px }
+.pl-sum .big { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; color: var(--ink); margin: 0 4px 0 2px; font-variant-numeric: tabular-nums }
+.pl-g { margin-top: 16px; border-top: 1px solid var(--line) }
+.pl-gh { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 0 5px; font-family: var(--sans); font-size: 13.5px; font-weight: 600; color: var(--ink) }
+.pl-det { margin: 8px 0 0; color: var(--ink-3); font-family: var(--sans); font-size: 13px }
+.pl-exit { margin-top: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--ink-3) }
+.pl-gh span { font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .06em; color: var(--ink-3) }
+.pl-r { display: grid; grid-template-columns: 18px minmax(0, 1.2fr) minmax(0, 1fr); gap: 2px 10px; padding: 5px 0; align-items: baseline; animation: rowin .5s var(--ease) both; animation-delay: calc(var(--i) * 34ms) }
+@keyframes rowin { from { opacity: 0; transform: translateY(6px) } }
+.pl-r > i { font-style: normal; font-weight: 700; color: var(--ok) }
+.pl-r code { font-size: inherit; letter-spacing: -.02em; color: var(--ink); overflow-wrap: anywhere; display: flex; align-items: baseline; gap: 9px }
+.pl-r code::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--k); transform: translateY(-1px) }
+.pl-r > span { color: var(--ink-3); font-family: var(--sans); font-size: 13px }
+.pl-r.global > i { color: var(--warn) } .pl-r.global.wait > span { color: var(--warn) }
+.pl-r.down > span b { font-weight: 600; color: var(--ink-2) }
+.pl-r.done > i { color: var(--ok) } .pl-r.skip > i, .pl-r.skip code { color: var(--ink-3) }
+.pl-r.gone > i { color: var(--bad) } .pl-r.gone code { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3) }
+.pl-ask { display: flex; gap: 10px; align-items: center; margin-top: 18px; padding: 12px 14px; border: 1px dashed var(--warn); font-family: var(--sans); font-size: 14px; color: var(--ink); cursor: pointer }
+.pl-ask input { width: 15px; height: 15px; margin: 0; accent-color: var(--ink) }
+.pl-ask small { color: var(--ink-3); font-size: 13px }
+.pl-end { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-3); font-family: var(--sans); font-size: 13px; display: grid; gap: 2px } .pl-end b { color: var(--ink-2); font-weight: 600 }
+.plan-foot { padding: 10px 20px; border-top: 1px solid var(--line); text-align: right; font-size: 10px }
+
+/* 架构图：四个节点 + 一个外部节点，连线由 home.js 按节点的实际位置画进 SVG（桌面横排、窄屏纵排） */
+.arch { --arch-v: 0; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(52px, 5.2vw, 88px); row-gap: 44px; align-items: start; padding-top: 60px }
+.arch-wires { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.an { position: relative; z-index: 1; display: grid; gap: 10px; align-content: start; padding: 0 18px 18px; border: 1px solid var(--line-2); background: var(--panel); transition: opacity var(--slow) var(--ease), border-color var(--slow) var(--ease) }
+.an-k { display: flex; align-items: center; gap: 10px; height: 52px; margin: 0 -18px; padding: 0 18px; border-bottom: 1px solid var(--line) }
+.an-k b { font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1 } .an-k .tag { color: var(--ink-2) }
+.an h3 { margin-top: 6px; font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em } .an h3 code { font-size: 1em; letter-spacing: 0 }
+.an > p { color: var(--ink-2); font-size: 13.5px; line-height: 1.55 }
+.an ul { margin-top: 4px; font-size: 13px }
+.an-srv { border-style: dashed }
+.an-files li { display: flex; align-items: center; gap: 9px; padding: 5px 0; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--ink) }
+.an-files li::before { content: ""; width: 7px; height: 7px; background: var(--k) } .an-files .cfg { color: var(--ink-3) } .an-files .cfg::before { background: none; border: 1px solid var(--ink-3) }
+.an-mods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line) }
+.an-mods li { display: grid; gap: 1px; padding: 8px 10px 7px; background: var(--panel); transition: opacity var(--slow) var(--ease), background var(--slow) var(--ease) }
+.an-mods b { font-size: 14px; font-weight: 600 } .an-mods span { font-size: 11.5px; color: var(--ink-3); line-height: 1.45 }
+.an-cmds li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line) }
+.an-cmds code { font-size: 12px; color: var(--ink) } .an-cmds span { color: var(--ink-3); font-size: 12.5px }
+.an-note { display: flex; gap: 9px; align-items: baseline; margin-top: 2px; padding: 8px 10px; border: 1px dashed var(--line-2); font-size: 12.5px; line-height: 1.5; color: var(--ink-2); transition: opacity var(--slow) var(--ease), border-color var(--slow) var(--ease) }
+.an-note i { flex: none; width: 7px; height: 7px; border: 1.5px solid var(--ok); border-radius: 50%; transform: translateY(-1px) }
+.an-tl li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line) }
+.an-tl b { font-size: 14px; font-weight: 600; white-space: nowrap } .an-tl span { font-size: 12px; color: var(--ink-3); text-align: right }
+.an-tl .down span { color: var(--warn) } .an-tl .more { border-top-style: dashed } .an-tl .more b { color: var(--ink-3); font-weight: 500 }
+.an-own { grid-column: 4; grid-row: 2; padding-bottom: 14px; border-style: dashed; background: transparent }
+.an-own .an-k { height: 40px } .an-own > p { font-size: 13px; color: var(--ink) }
+.aw-l { position: absolute; left: 0; top: 0; z-index: 2; padding: 1px 7px; background: var(--bg); font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .06em; color: var(--ink-2); white-space: nowrap; transform: translate(-50%, -50%); visibility: hidden; transition: opacity var(--slow) var(--ease), color var(--slow) var(--ease) }
+.aw-l.on { visibility: visible } .aw-l.side { transform: translate(8px, -50%); padding-left: 2px } .aw-l.side-l { transform: translate(calc(-100% - 8px), -50%); padding-right: 2px } .aw-l.vert { writing-mode: vertical-rl; padding: 7px 1px; letter-spacing: .04em }
+.aw-l code { font-size: 1em; letter-spacing: 0; color: var(--ink) }
+.aw-l[data-w="back"] { color: var(--ok) }
+/* 连线：底线 + 沿线流动的点；回流用通过绿，「没有服务端」那条是虚线 */
+.w path { fill: none; vector-effect: non-scaling-stroke; transition: opacity var(--slow) var(--ease), stroke var(--slow) var(--ease) }
+.w .w-base { stroke: var(--line-2); stroke-width: 1 }
+.w .w-flow { stroke: var(--ink-2); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .1 15; animation: wflow 1.5s linear infinite }
+.w .w-arr { stroke: var(--ink-2); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round }
+.w-back .w-flow, .w-back .w-arr { stroke: var(--ok) } .w-back .w-flow { animation-duration: 2.2s }
+.w-bypass .w-base { stroke-dasharray: 4 5; stroke: var(--ink-3) } .w-bypass .w-flow { animation-duration: 2.6s; opacity: .7 }
+.w-direct .w-flow { animation-duration: 1.1s }
+@keyframes wflow { to { stroke-dashoffset: -15.1 } }
+/* 下面三条要点，指上去时图里只亮相关的部分 */
+.arch[data-focus] .an:not(.hot), .arch[data-focus] .w:not(.hot), .arch[data-focus] .aw-l:not(.hot) { opacity: .22 }
+.arch[data-focus] .an-mods li:not(.hot), .arch[data-focus] .an-note:not(.hot) { opacity: .35 }
+.arch[data-focus] .an-mods li.hot { background: var(--brand-soft) } .arch[data-focus] .an-note.hot { border-color: var(--ok) }
+.arch[data-focus] .w.hot .w-base { stroke: var(--ink) } .arch[data-focus] .aw-l.hot { color: var(--ink) }
+.arch-pts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(48px, 6vw, 80px); border-top: 1px solid var(--line-2) }
+.arch-pts li { display: grid; gap: 8px; align-content: start; padding: 22px 28px 6px 0; cursor: default; outline-offset: -2px; transition: background var(--fast) var(--ease) }
+.arch-pts li + li { padding-left: 28px; border-left: 1px solid var(--line) }
+.arch-pts li .tag { color: var(--ink-2) } .arch-pts p { color: var(--ink-2); font-size: 14.5px }
+.arch-pts li:hover h3, .arch-pts li:focus-visible h3, .arch-pts li.on h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em }
+
+/* 实例演示：每个场景左边一句话、右边一个能一步步点的组件 */
+.case { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.5fr); gap: 32px clamp(40px, 5vw, 80px); padding: clamp(40px, 5vw, 64px) 0; border-top: 1px solid var(--line-2) }
+.case-h { position: sticky; top: calc(var(--top-h) + 32px); align-self: start; display: grid; gap: 14px }
+.case-k { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line) }
+.case-k b { font-family: var(--display); font-weight: 800; font-size: 52px; line-height: .78 } .case-k .tag { color: var(--ink-2); padding-bottom: 1px }
+.case-h h3 { font-size: clamp(21px, 1.85vw, 27px); line-height: 1.32; font-weight: 600; letter-spacing: -.01em }
+.case-h > p { color: var(--ink-2); font-size: 15px }
+.case-pts { margin-top: 4px } .case-pts li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2) } .case-pts b { display: block; color: var(--ink); font-weight: 600; font-size: 14.5px }
+
+.term { border: 1px solid var(--line-2); background: var(--panel); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr }
+.term-bar { display: flex; justify-content: space-between; align-items: stretch; border-bottom: 1px solid var(--line-2) }
+.steps { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none } .steps::-webkit-scrollbar { display: none }
+.steps button { position: relative; flex: none; display: flex; align-items: baseline; gap: 8px; padding: 14px 18px 13px; border-right: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--ink-3); transition: color var(--fast) var(--ease), background var(--fast) var(--ease) }
+.steps button b { font-family: var(--display); font-weight: 800; font-size: 17px; line-height: 1 }
+.steps button em { font-style: normal; font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: .06em; color: var(--warn); border: 1px solid currentColor; padding: 1px 4px 0; transform: translateY(-1px) }
+.steps button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left }
+.steps button:hover { color: var(--ink) }
+.steps button[aria-selected="true"] { color: var(--ink); background: var(--bg) } .steps button[aria-selected="true"]::after { transform: scaleX(1); transition: transform var(--slow) var(--ease) }
+.term.playing .steps button[aria-selected="true"]::after { animation: stepfill var(--dur, 4s) linear both }   /* 自动播放时，当前一步的下划线就是进度条 */
+@keyframes stepfill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.step-next { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 18px; border-left: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--ink-2); transition: color var(--fast) var(--ease) }
+.step-next:hover { color: var(--ink) } .step-next svg { width: 14px; height: 14px; transition: transform var(--fast) var(--ease) } .step-next:hover svg { transform: translateX(3px) }
+.no-js .step-next { display: none }
+.term-body { padding: 22px 22px 24px; background: var(--bg); font-family: var(--mono); font-size: 12.5px; line-height: 1.7; min-height: 420px; min-width: 0 }
+.step { display: grid; gap: 14px; align-content: start }
+.js .step:not(.on) { display: none }
+.no-js .step + .step { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line-2) }
+.step.on > * { animation: rowin .5s var(--ease) both } .step.on > :nth-child(2) { animation-delay: .07s } .step.on > :nth-child(3) { animation-delay: .14s } .step.on > :nth-child(4) { animation-delay: .21s }
+.step > .tag { color: var(--ink-2) } .step > .tag b { font-weight: 500 }
+.ln.cmd { color: var(--ink); font-weight: 600; font-size: 13.5px } .ln.cmd i { font-style: normal; font-weight: 400; color: var(--ink-3); margin-right: 10px }
+.ln.dim { color: var(--ink-3); font-family: var(--sans); font-size: 13px }
+.file { border: 1px solid var(--line); background: var(--panel); min-width: 0 }
+.file-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 12px 7px; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 12px }
+.file-h code { font-size: inherit; overflow-wrap: anywhere } .file-h span { flex: none; font-family: var(--sans); font-size: 12px; color: var(--ink-3) }
+.code { padding: 6px 0 } .code li { display: grid; grid-template-columns: 40px minmax(0, 1fr); padding: 1px 12px 1px 0 }
+.code li > i { font-style: normal; color: var(--ink-3); text-align: right; padding-right: 14px; user-select: none }
+.code code { font-size: inherit; letter-spacing: -.01em; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere }
+.code.plain li { grid-template-columns: minmax(0, 1fr); padding-left: 14px }
+.code .mark-bad { background: color-mix(in srgb, var(--bad) 13%, transparent); box-shadow: inset 2px 0 var(--bad) } .code .mark-bad > i { color: var(--bad) } .code .mark-bad code { color: var(--ink) }
+.code .mark-warn { background: color-mix(in srgb, var(--warn) 10%, transparent); box-shadow: inset 2px 0 var(--warn) } .code .mark-warn > i { color: var(--warn) }
+.code .gap > i { color: var(--ink-3) }
+.code .del { background: color-mix(in srgb, var(--bad) 9%, transparent) } .code .del > i { color: var(--bad) } .code .del code { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3) }
+.code .add { background: color-mix(in srgb, var(--ok) 11%, transparent) } .code .add > i { color: var(--ok) } .code .add code { color: var(--ink) }
+.code .hi { background: color-mix(in srgb, var(--warn) 12%, transparent); box-shadow: inset 2px 0 var(--warn) } .code .hi code { color: var(--ink) }
+.chk { border-top: 1px solid var(--line) }
+.chk p { display: grid; grid-template-columns: 16px 64px 72px auto minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-family: var(--sans); font-size: 13.5px }
+.chk i { font-style: normal; font-family: var(--mono); font-weight: 700 } .chk b { font-weight: 600; font-size: 12.5px } .chk span { color: var(--ink) } .chk code { color: var(--ink-2); font-size: 12px } .chk em { font-style: normal; color: var(--ink-3); font-size: 13px }
+.chk .ok span { grid-column: 3 / -1; color: var(--ink-2) }
+.chk .bad i, .chk .bad b { color: var(--bad) } .chk .warn i, .chk .warn b { color: var(--warn) } .chk .ok i, .chk .ok b { color: var(--ok) }
+.verdict { padding: 12px 14px; border: 1px solid var(--line-2); border-left: 3px solid; font-family: var(--sans); font-size: 14px; color: var(--ink) } .verdict b { margin-right: 10px; font-weight: 600 }
+.verdict.bad { border-left-color: var(--bad) } .verdict.bad b { color: var(--bad) } .verdict.warn { border-left-color: var(--warn) } .verdict.warn b { color: var(--warn) }
+.pub { border: 1px solid var(--line-2); background: var(--panel); font-family: var(--sans) }
+.pub-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 15px }
+.pub-h .dot { width: 8px; height: 8px; background: var(--ok) } .pub-h b { font-weight: 600 } .pub-h .tag { margin-left: auto; color: var(--ok) }
+.pub dl { margin: 0; padding: 2px 14px 6px } .pub dl div { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line) } .pub dl div:last-child { border-bottom: 0 }
+.pub dt { color: var(--ink-3); font-size: 13px } .pub dd { margin: 0; font-size: 14px; color: var(--ink) }
+
+/* 场景 3：源文件 → 各工具里的落点 */
+.adapt-in { display: grid; grid-template-columns: minmax(0, .82fr) 44px minmax(0, 1fr); background: var(--bg) }
+.adapt-src { padding: 22px 0 24px 22px; display: grid; gap: 12px; align-content: start; font-family: var(--mono); font-size: 12.5px; line-height: 1.7 }
+.adapt-src .tag { color: var(--ink-2) }
+.adapt-arrow { position: relative } .adapt-arrow span { position: absolute; left: 8px; right: 8px; top: 140px; height: 1px; background: var(--line-2) }
+.adapt-arrow span::after { content: ""; position: absolute; right: -1px; top: -3px; width: 7px; height: 7px; border-top: 1px solid var(--ink-2); border-right: 1px solid var(--ink-2); transform: rotate(45deg) }
+.adapt-arrow span::before { content: ""; position: absolute; left: 0; top: -2px; width: 5px; height: 5px; background: var(--k-workflow); animation: hop 1.6s var(--ease) infinite }
+@keyframes hop { from { transform: translateX(0); opacity: 0 } 20% { opacity: 1 } 80% { opacity: 1 } to { transform: translateX(22px); opacity: 0 } }
+.adapt .term-body { padding-left: 0 }
+.tree { border: 1px solid var(--line); background: var(--panel); padding: 8px 12px; font-size: 12.5px }
+.tree li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 6px; color: var(--ink-2) } .tree li span { font-family: var(--sans); font-size: 12px; color: var(--ink-3); text-align: right }
+.tree .l1 { padding-left: 22px } .tree .l2 { padding-left: 40px } .tree .dir { color: var(--ink-3) }
+.tree .own, .tree .had { color: var(--ink-3) }
+.tree .new { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--k-workflow) 13%, transparent); box-shadow: inset 2px 0 var(--k-workflow) } .tree .new span { color: var(--ink-2); font-weight: 400 }
+.code.out { border: 1px solid var(--line); background: var(--panel) }
+.how { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-family: var(--sans); font-size: 14px; color: var(--ink) }
+.how code { padding: 2px 7px; background: var(--bg-2); border: 1px solid var(--line) }
+b.down { color: var(--warn); font-weight: 500 }
+
+/* 场景 4：回流 → 越线 → 线索 → 修复 */
+.fr-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); background: var(--bg) }
+.fr-chart { margin: 0; padding: 22px 22px 18px; border-right: 1px solid var(--line); display: grid; gap: 8px; align-content: start; min-width: 0 }
+.fr-chart figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px }
+.fr-chart figcaption b { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: .01em }
+#fr-svg { width: 100%; height: 260px; display: block; overflow: visible; font-family: var(--mono) }
+#fr-svg .g { stroke: var(--line); stroke-width: 1 } #fr-svg .ax { fill: var(--ink-3); font-size: 10px }
+#fr-svg .th { stroke: var(--bad); stroke-width: 1; stroke-dasharray: 4 4 } #fr-svg .th-l { fill: var(--bad); font-size: 10px }
+#fr-svg .ln { fill: none; stroke: var(--k-mcp); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+#fr-svg .pt { fill: var(--k-mcp); stroke: var(--bg); stroke-width: 2 } #fr-svg .pt.over { fill: var(--bad) }
+#fr-svg .hit { fill: transparent; cursor: default } #fr-svg .hit:hover + .pt, #fr-svg .pt.cur { stroke: var(--ink); stroke-width: 1.5 }
+#fr-svg .flag { stroke: var(--ink-3); stroke-width: 1 } #fr-svg .flag-l { fill: var(--ink); font-size: 10.5px; font-family: var(--sans) }
+.fr .term-body { min-height: 0 }
+.no-js .fr-in { grid-template-columns: minmax(0, 1fr) } .no-js .fr-chart { display: none }   /* 折线由 JS 画；没有 JS 时只留文字 */
+.ev li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 1px 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink-2) }
+.ev time { grid-row: 1 / 3 } .ev code { grid-area: 1 / 2 } .ev b { grid-area: 1 / 3; text-align: right } .ev span:nth-of-type(1) { grid-area: 2 / 2; color: var(--ink-3) } .ev span:nth-of-type(2) { grid-area: 2 / 3; text-align: right; color: var(--ink-3) }
+.ev time { color: var(--ink-3) } .ev code { font-size: inherit; color: var(--ink) } .ev span { font-family: var(--sans); font-size: 12px } .ev b { font-family: var(--sans); font-size: 12px; font-weight: 600 }
+.ev .bad { color: var(--bad) } .ev .ok { color: var(--ok) }
+.step.on .ev li { animation: rowin .5s var(--ease) both } .step.on .ev li:nth-child(2) { animation-delay: .25s } .step.on .ev li:nth-child(3) { animation-delay: .5s } .step.on .ev li:nth-child(4) { animation-delay: .75s } .step.on .ev li:nth-child(5) { animation-delay: 1s }
+.blind-note { padding: 10px 12px; border: 1px dashed var(--line-2); font-family: var(--sans); font-size: 13.5px; color: var(--ink-2) }
+.fr-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--line); border: 1px solid var(--line) }
+.fr-stats div { background: var(--panel); padding: 12px 14px 10px } .fr-stats dt { font-family: var(--sans); font-size: 12.5px; color: var(--ink-3) }
+.fr-stats dd { margin: 0; font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums } .fr-stats dd.bad { color: var(--bad) }
+.clue { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line-2); border-left: 3px solid var(--warn); background: var(--panel); font-family: var(--sans) }
+.clue-h .tag { color: var(--warn) } .clue h4 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35 } .clue > p { font-size: 14px; color: var(--ink-2) }
+.clue ul li { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2) }
+.clue ul b { min-width: 40px; font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums }
+.clue-f { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3) }
+
+/* 开源与参与 */
+.open2 { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.5fr); gap: 32px 64px; align-items: start; border-top: 1px solid var(--line-2) }
+.terms { margin: 0; padding-top: 10px } .terms > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line) } .terms > div:last-child { border-bottom: 0 }
+.terms dt { color: var(--ink-3); font-size: 14px } .terms dd { margin: 0; font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: .03em; line-height: 1.2; text-align: right }
+.join { counter-reset: join }
+.join li:not([hidden]) { counter-increment: join } .join li > .tag::before { content: counter(join, decimal-leading-zero) }   /* 编号按显示出来的条目算，社区入口隐藏时不跳号 */
+.join li { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 22px 0 24px; border-bottom: 1px solid var(--line) }
+.join li > .tag { padding-top: 6px; color: var(--ink-2) }
+.join li b { font-size: 18px; font-weight: 600 } .join li p { color: var(--ink-2); font-size: 14.5px; margin: 6px 0 14px; max-width: 36em }
+
+/* 原型入口 */
+.bay-wrap { position: relative }
+.bay { position: relative; border: 1px solid var(--line-2); background: var(--panel); overflow: hidden }
+.bay-bar { display: flex; justify-content: space-between; gap: 16px; padding: 11px 16px 10px; border-bottom: 1px solid var(--line) }
+.bay-bar .tag:last-child { text-align: right }
+.bay-view { position: relative; overflow: hidden; background: var(--bg-2); height: var(--bay-h, 56vw); max-height: 76vh }
+.bay-view iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; width: var(--bay-w, 100%); height: var(--bay-fh, 100%); transform: scale(var(--bay-k, 1)); pointer-events: none; opacity: 0; transition: opacity var(--slow) var(--ease) }
+.bay-view iframe.on { opacity: 1 }
+.bay-hit { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 32px; text-decoration: none; background: linear-gradient(180deg, rgba(var(--shade), 0) 55%, rgba(var(--shade), .82) 100%) }
+.bay-hit .btn { box-shadow: 0 0 0 6px rgba(var(--shade), .6) }
+.bay-hit:hover .btn { background: var(--ink); border-color: var(--ink); color: var(--on-ink) } .bay-hit:hover .btn svg { transform: translateX(3px) }
+.bay.go { position: fixed; z-index: 90; margin: 0; border-color: transparent }
+.bay.go .bay-bar, .bay.go .bay-hit { display: none } .bay.go .bay-view { max-height: none; height: 100% }
+.enter-veil { position: fixed; inset: 0; z-index: 95; background: var(--bg); opacity: 0; pointer-events: none; transition: opacity .32s var(--ease) } .enter-veil.on { opacity: 1 }
+
+/* 常见问题 */
+/* ---------- 概要：一段纯文字说清是什么、解决什么、支持哪些工具、怎么装 ---------- */
+.sheet.about { padding: clamp(56px, 7vw, 104px) 0 }
+.about .wrap > .tag { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; color: var(--ink-2) } .about .wrap > .tag::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+.about-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px 72px; align-items: start }
+.about-def { font-size: clamp(21px, 2.1vw, 29px); line-height: 1.55; font-weight: 500; letter-spacing: -.005em; text-wrap: pretty }
+.facts { margin: 0 } .facts > div { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line) }
+.facts > div:first-child { padding-top: 6px } .facts > div:last-child { border-bottom: 0 }
+.facts dt { color: var(--ink-3); font-size: 13.5px; padding-top: 2px } .facts dd { margin: 0; color: var(--ink-2); font-size: 15px } .facts a { color: var(--ink) }
+.cmds { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px } .cmds li { display: grid; gap: 4px }
+.cmds span { font-size: 12.5px; color: var(--ink-3) } .cmds code { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere }
+
+.star-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: clamp(40px, 5vw, 64px); padding: 24px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line) }
+.star-cta p { color: var(--ink-2); font-size: 15.5px } .star-cta p b { color: var(--ink); font-weight: 600; margin-right: 6px }
+.faq { margin-top: clamp(64px, 8vw, 112px); max-width: 880px; margin-left: auto } .faq > .tag { padding-bottom: 12px; border-bottom: 1px solid var(--line-2) }
+.faq details { border-bottom: 1px solid var(--line) }
+.faq summary { cursor: pointer; list-style: none; display: block; position: relative; padding: 20px 44px 20px 0; font-size: 18px; font-weight: 600 }
+.faq summary::-webkit-details-marker { display: none }
+.faq summary::after { content: "+"; position: absolute; right: 2px; top: 20px; font-family: var(--mono); font-weight: 400; color: var(--ink-3); transition: transform var(--fast) var(--ease) }
+.faq details[open] summary::after { transform: rotate(45deg) }
+.faq details p { color: var(--ink-2); padding: 0 40px 24px 0; max-width: 46em }
+
+/* 结尾 */
+.closing { padding: clamp(96px, 14vw, 200px) 0 clamp(80px, 10vw, 140px); border-top: 1px solid var(--line); background: var(--bg) }
+.closing .wrap { display: grid; gap: 28px; justify-items: start }
+.closing h2 { font-size: clamp(44px, 8.4vw, 132px); line-height: 1.04; font-weight: 600; letter-spacing: -.02em }
+
+/* 进入视口时轻轻上移；只在 JS 可用且没有要求减少动效时启用 */
+.js .rv { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease) }
+.js .rv.in { opacity: 1; transform: none }
+
+/* ---------- 窄屏和竖着的平板：另排构图。文字在下、画面在上（条件和 home.js 里的 narrow 保持一致）---------- */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .about-in { grid-template-columns: minmax(0, 1fr); gap: 24px } .facts > div { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .stage-shade { background: linear-gradient(0deg, rgba(var(--shade), 1) 0%, rgba(var(--shade), .96) 30%, rgba(var(--shade), 0) 58%), linear-gradient(180deg, rgba(var(--shade), .92) 0, rgba(var(--shade), .78) 96px, rgba(var(--shade), 0) 150px) }
+  .stage.at-hero .stage-shade { background: linear-gradient(180deg, rgba(var(--shade), .96) 0%, rgba(var(--shade), .92) 46%, rgba(var(--shade), 0) 70%) }
+  .poster img { transition: transform var(--slow) var(--ease); transform: translateY(-17%) } .stage.at-hero .poster img { transform: translateY(31%) }
+  .act { min-height: 150vh; padding: 0 var(--gut); display: flex; align-items: flex-end }
+  .act-hero { justify-content: flex-start; align-items: stretch; padding: calc(var(--top-h) + 28px) var(--gut) 64px; min-height: 100svh }
+  .hero-in { max-width: none; gap: 18px }
+  h1 { font-size: clamp(34px, 10.4vw, 64px); line-height: 1.12 }
+  .lead { font-size: 15px; line-height: 1.7 }
+  .legend { display: none }
+  .eyebrow .tag { font-size: 10px; padding: 4px 7px 3px }
+  .scroll-hint { bottom: 18px }
+  .cap { position: sticky; top: auto; bottom: 0; width: 100%; max-width: 640px; gap: 10px; padding-bottom: calc(22px + env(safe-area-inset-bottom)) }
+  .cap-k { padding-bottom: 10px; gap: 10px } .cap-k b { font-size: 52px }
+  .cap h2 { font-size: 25px } .cap h2 br { display: none }
+  .cap > p { font-size: 14px; line-height: 1.65 }
+  .cap ul { font-size: 13px } .cap li { padding: 7px 0 7px 16px } .cap li:nth-child(n+3) { display: none }
+  .acts-nav { top: calc(var(--top-h) + 12px); right: var(--gut); gap: 4px }
+  .acts-nav a { flex: 1; min-width: 0; padding-top: 7px } .acts-nav a[aria-current] { flex: 2.2; min-width: 0 }
+  .acts-nav a b { font-size: 14px } .acts-nav a span { display: none; font-size: 12px } .acts-nav a[aria-current] span { display: inline }
+  .hl > span { font-size: 9px } .hl-read b { font-size: 54px } .hl-read .r-sub { font-size: 11.5px } .hl-read > .r-in { padding-bottom: 14px }
+  .hl-fl > span { letter-spacing: .04em }
+
+  .sec-h { grid-template-columns: minmax(0, 1fr); gap: 16px }
+  .plan-tabs { grid-template-columns: 1.32fr .86fr 1.2fr } .plan-tabs button { padding: 12px 9px 11px; min-width: 0 } .plan-tabs button code { font-size: 9.5px; letter-spacing: -.06em; white-space: nowrap } .plan-tabs .tag { font-size: 10px }
+  .plan-out { padding: 18px 14px 20px; font-size: 11.5px }
+  .pl-r { grid-template-columns: 14px minmax(0, 1fr) } .pl-r > span { grid-column: 2; font-size: 12.5px; padding-left: 15px }
+  .bay-bar .tag:last-child { display: none } .bay-view { max-height: 62vh } .bay-hit { padding-bottom: 22px }
+  .faq summary { font-size: 16px; padding: 17px 40px 17px 0 } .faq summary::after { top: 17px } .faq details p { padding-right: 0; font-size: 15px }
+  .closing .btn { width: 100% } .closing .cta { width: 100% }
+  .cap .pains li { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 7px 0 } .cap .pains li:nth-child(3) { display: grid }
+  .arch-pts { grid-template-columns: minmax(0, 1fr) } .arch-pts li, .arch-pts li + li { padding: 20px 0; border-left: 0; border-bottom: 1px solid var(--line) }
+  .case { grid-template-columns: minmax(0, 1fr); gap: 24px } .case-h { position: static } .case-k b { font-size: 44px }
+  .steps button { padding: 12px 12px 11px; font-size: 13px; gap: 6px } .steps button b { font-size: 15px }
+  .step-next { font-size: 0; gap: 0; padding: 0 14px } .step-next svg { width: 16px; height: 16px }
+  .tree { padding: 8px 6px } .tree .l1 { padding-left: 14px } .tree .l2 { padding-left: 26px }
+  .adapt .steps button { padding: 12px 10px 11px; font-size: 12.5px } .adapt .steps button em { display: none }
+  .term-body { padding: 16px 14px 18px; min-height: 0; font-size: 11.5px }
+  .chk p { grid-template-columns: 14px 58px minmax(0, 1fr); font-size: 13px } .chk code, .chk em { grid-column: 3 } .chk .ok span { grid-column: 3 }
+  .code li { grid-template-columns: 30px minmax(0, 1fr) } .code li > i { padding-right: 10px }
+  .adapt-in { grid-template-columns: minmax(0, 1fr) } .adapt-src { padding: 16px 14px 0 } .adapt .term-body { padding-left: 14px }
+  .adapt-arrow { height: 40px } .adapt-arrow span { left: 50%; right: auto; top: 6px; bottom: 8px; width: 1px; height: auto }
+  .adapt-arrow span::after { right: auto; left: -3px; top: auto; bottom: 0; transform: rotate(135deg) } .adapt-arrow span::before { left: -2px; animation-name: hopv }
+  .fr-in { grid-template-columns: minmax(0, 1fr) } .fr-chart { padding: 16px 14px 12px; border-right: 0; border-bottom: 1px solid var(--line) } #fr-svg { height: 200px }
+  .ev li { grid-template-columns: 56px minmax(0, 1fr) auto; font-size: 11.5px }
+  .open2 { grid-template-columns: minmax(0, 1fr); gap: 8px }
+}
+@keyframes hopv { from { transform: translateY(0); opacity: 0 } 20% { opacity: 1 } 80% { opacity: 1 } to { transform: translateY(22px); opacity: 0 } }
+/* 架构图在 1100px 以下改成纵排：节点一列，旁路和回流走左右两条边轨（home.js 读 --arch-v 决定怎么画线） */
+@media (max-width: 1100px) {
+  .arch { --arch-v: 1; grid-template-columns: minmax(0, 1fr); row-gap: 64px; max-width: 640px; margin: 0 auto; padding: 0 32px }
+  .an-own { grid-column: auto; grid-row: auto }
+}
+@media (min-width: 761px) and (max-width: 1080px) and (orientation: landscape) {
+  .hero-in { max-width: 62vw } .cap { width: min(400px, 44vw) }
+}
+@media (max-height: 700px) and (min-width: 761px) { .act { padding-top: 20vh } .cap { top: 20vh; gap: 12px } .cap-k b { font-size: 60px } .cap ul { display: none } }
+@media (prefers-reduced-motion: reduce) { .scroll-hint i::after { animation: none } .js .rv { opacity: 1; transform: none } .pl-r { animation: none }
+  .w .w-flow, .adapt-arrow span::before, .step.on > *, .step.on .ev li { animation: none } .term.playing .steps button[aria-selected="true"]::after { animation: none } }

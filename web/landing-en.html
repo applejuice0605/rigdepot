@@ -1,0 +1,437 @@
+<!doctype html>
+<!-- Adapted from rigdepot.code2rich.com, 2026-12-01; see public/assets/landing/UPSTREAM.md. -->
+<html lang="en" data-default-locale="__DEFAULT_LOCALE__" data-base="assets/landing/"><head><meta charset="utf-8"><base href="__BASE_HREF__"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Rigdepot · Team AI workspace</title><link rel="icon" href="brand/favicon.svg"><link rel="stylesheet" href="assets/landing/site.css"><link rel="stylesheet" href="assets/landing/home.css"><link rel="stylesheet" href="assets/landing/login.css"><script nonce="__CSP_NONCE__">document.documentElement.className='js';try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script><script src="assets/landing/brand.js" defer></script><script src="assets/landing/home.js" defer></script><script type="module" src="/src/landing.ts"></script></head><body>
+<a class="skip" href="#arch">Skip the animation, go to the architecture</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="#stage" aria-label="Home"><span class="logo" data-logo></span><b data-wordmark>Rigdepot</b></a>
+  <nav aria-label="Page actions"><span class="lang-sw" role="group" aria-label="Language"><a href="?lang=zh-CN" id="landing-language" lang="zh-CN">中</a><i aria-hidden="true">/</i><b aria-current="true" lang="en">EN</b></span><button class="btn primary" data-login type="button">Log in</button></nav>
+  <button class="icon-btn" id="landing-theme" aria-label="Toggle light / dark" title="Toggle light / dark"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg></button>
+</div></header>
+
+<main>
+<!-- 一条叙事线：首屏 → 01 问题 → 02–04 方案（入库、下发、回流）→ 05 架构 → 06 实例演示 → 07 团队工作台 → 08 开源与参与。
+     01–04 是滚动驱动的 3D 装备库（site/home.js、site/src/scene/）：画布和画面上的标签对读屏隐藏，每一段要说的话都在正文里。 -->
+<section class="stage" id="stage" aria-label="Problem and solution">
+  <div class="stage-view">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="poster" id="poster" aria-hidden="true"><noscript><picture><source srcset="../assets/poster-light.jpg" media="(prefers-color-scheme: light)"><img src="../assets/poster-dark.jpg" alt=""></picture></noscript></div>
+    <div class="hud" id="hud" aria-hidden="true">
+      <div class="hl hl-read" id="readout"><div class="r-in"><span class="tag">Friction · last 7 days</span><b><span id="r-rate">12.4</span><i>%</i></b><span class="r-sub"><span id="r-sess">1,284</span> sessions · <span id="r-clue">2</span> new issues</span><span class="r-demo">Illustrative data</span></div></div>
+    </div>
+    <div class="stage-shade" aria-hidden="true"></div>
+    <nav class="acts-nav" aria-label="The four parts">
+      <a href="#act-1"><b>01</b><span>Problem</span></a><a href="#act-2"><b>02</b><span>Intake</span></a><a href="#act-3"><b>03</b><span>Ship</span></a><a href="#act-4"><b>04</b><span>Feedback</span></a>
+    </nav>
+  </div>
+
+  <div class="stage-flow">
+    <div class="act act-hero" data-act="0"><div class="hero-in">
+      <p class="eyebrow"><span class="tag">AI coding resources for teams</span><span class="tag">Open source · Apache-2.0</span><span class="tag st"><span data-b="version">v0.2.0</span> released</span></p>
+      <h1>Your team's AI rig:<br>stock it once,<br>ship it to every tool.</h1>
+      <p class="lead"><span data-b="name">Rigdepot</span> registers the skills, MCP servers, workflows and agents your team has tuned, ships them by engineering stage to the Claude Code, Codex and OpenCode on everyone's machine, and brings back how well they work.</p>
+      <div class="cta">
+        <a class="btn primary" href="#login" data-login>Log in to workspace <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn" href="#arch">See how it works</a>
+        <a class="btn star" data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener"><span class="ico" data-icon="star"></span>Star on GitHub<span class="n" data-stars hidden></span><span class="sr"> (opens in a new tab)</span></a>
+      </div>
+      <ul class="legend" aria-label="Five resource types">
+        <li><svg viewBox="0 0 16 16" class="landing-en-style-0"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z" fill="currentColor"/></svg>Skill</li>
+        <li><svg viewBox="0 0 16 16" class="landing-en-style-1"><path d="M4.5 2h7L15 8l-3.5 6h-7L1 8z" fill="currentColor"/></svg>MCP</li>
+        <li><svg viewBox="0 0 16 16" class="landing-en-style-2"><rect x="1" y="5.5" width="14" height="5" fill="currentColor"/></svg>Workflow</li>
+        <li><svg viewBox="0 0 16 16" class="landing-en-style-3"><path d="M8 1.5 15 14H1z" fill="currentColor"/></svg>Agent</li>
+        <li><svg viewBox="0 0 16 16" class="landing-en-style-4"><ellipse cx="8" cy="8" rx="7" ry="4.2" fill="currentColor"/></svg>Knowledge base</li>
+      </ul>
+    </div>
+    <a class="scroll-hint tag" href="#act-1"><i></i>Scroll · first, where teams get stuck</a></div>
+
+    <article class="act" data-act="1" id="act-1"><div class="cap">
+      <p class="cap-k"><b>01</b><span class="tag">Problem · where teams get stuck</span></p>
+      <h2>The tools are personal.<br>Engineering is a team sport</h2>
+      <ul class="pains">
+        <li><b>Set up one by one</b><span>The same Jira MCP server, configured again in Claude Code, in Codex, in whatever the company bought. A new hire spends half a day on setup.</span></li>
+        <li><b>Nothing sticks</b><span>Well-tuned skills sit in someone's <code>~/.claude</code> and travel as zip files in group chats. Ten people, ten versions.</span></li>
+        <li><b>Secrets everywhere</b><span>To get an MCP server running, personal tokens end up in config files, in chats, in commits.</span></li>
+        <li><b>No idea what works</b><span>Roll out a batch of skills, and the only way to learn which ones fail, or keep the AI redoing work, is to ask around.</span></li>
+      </ul>
+    </div></article>
+
+    <article class="act" data-act="2" id="act-2"><div class="cap">
+      <p class="cap-k"><b>02</b><span class="tag">Solution · Intake</span></p>
+      <h2>One depot,<br>checked at the door</h2>
+      <p>Skills, MCP servers, workflows and agents go into one Git repository, through review, with versions: ten copies become one.</p>
+      <ul><li>Intake checks stop plaintext secrets and dangerous commands; nothing blocked ever reaches anyone</li><li>Saving makes a draft; only publishing ships it. A rollback is just another release</li></ul>
+    </div></article>
+
+    <article class="act" data-act="3" id="act-3"><div class="cap">
+      <p class="cap-k"><b>03</b><span class="tag">Solution · Ship</span></p>
+      <h2>Write once,<br>ship to every tool</h2>
+      <p>Adapters translate one resource into each tool's own format, organised by engineering stage as required, recommended or optional.</p>
+      <ul><li>What a tool can't do is downgraded: Codex has no slash commands, so a workflow ships there as a skill of the same name</li><li>Switch tools without losing anything; a new tool needs just one adapter profile</li></ul>
+    </div></article>
+
+    <article class="act" data-act="4" id="act-4"><div class="cap">
+      <p class="cap-k"><b>04</b><span class="tag">Solution · Feedback</span></p>
+      <h2>Bring back<br>what works</h2>
+      <p>Only metadata comes back: which resource, success or failure, how long it took.</p>
+      <ul><li>A resource whose error rate crosses the line opens an issue for whoever maintains it</li><li>No prompts, code or call contents are collected; off by default, and every computer can opt out</li></ul>
+    </div></article>
+  </div>
+</section>
+
+<!-- 概要：不靠 JS、不靠画布的纯文字介绍，读屏、搜索引擎和 AI 爬虫读到的第一段完整说明。和 FAQ 第一条、JSON-LD 的 description 说的是同一件事 -->
+<section class="sheet about" id="about" aria-labelledby="about-h"><div class="wrap">
+  <h2 class="tag" id="about-h">What is <span data-b="name">Rigdepot</span></h2>
+  <div class="about-in">
+    <p class="about-def"><span data-b="name">Rigdepot</span> is an open-source tool for software teams that use AI coding agents: it keeps the team's skills, MCP servers, workflows and agents in one Git repository and installs them into Claude Code, Codex and OpenCode on each person's computer, showing every change before it is written and undoing all of it on request.</p>
+    <dl class="facts">
+      <div><dt>The problem</dt><dd>The same MCP server set up again in every tool, by every person; tuned skills that never get shared; tokens pasted into config files; and no one knows which resources work and which keep failing.</dd></div>
+      <div><dt>Supported tools</dt><dd>Claude Code, Codex and OpenCode, each verified against the real tool</dd></div>
+      <div><dt>Install</dt><dd><ul class="cmds">
+        <li><span>macOS / Linux</span><code>brew install --cask code2rich/tap/rigdepot</code></li>
+        <li><span>Windows (preview)</span><code>scoop bucket add code2rich https://github.com/code2rich/scoop-bucket</code><code>scoop install code2rich/rigdepot</code></li>
+        <li><span>Script: download it, read it, then run it</span><code>curl -fsSLO https://raw.githubusercontent.com/code2rich/rigdepot/main/scripts/install.sh</code><code>sh install.sh</code></li>
+      </ul></dd></div>
+      <div><dt>License &amp; source</dt><dd>Apache-2.0, free · <a data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">github.com/code2rich/rigdepot<span class="sr"> (opens in a new tab)</span></a> · current version <span data-b="version">v0.2.0</span></dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="sheet" id="arch"><div class="wrap">
+  <header class="sec-h"><p class="tag"><b>05</b>Architecture</p><h2>One Git repository,<br>one local command,<br>server optional</h2>
+    <p>Git is the source of truth; <code>rgd</code> writes it into each AI tool on each person's computer; the server only adds what a team needs to manage it. When the AI calls an MCP server, it connects from your computer straight to the target system.</p></header>
+
+  <div class="arch" id="arch-map">
+    <svg class="arch-wires" id="arch-wires" aria-hidden="true"></svg>
+    <div class="an an-repo" data-node="repo" data-f="bypass">
+      <p class="an-k"><b>A</b><span class="tag">Resource repo · Git</span></p>
+      <h3>Source of truth</h3>
+      <p>Resources are files, go through code review and ship as versions</p>
+      <ul class="an-files">
+        <li class="landing-en-style-5">skills/</li><li class="landing-en-style-6">mcp/</li><li class="landing-en-style-7">workflows/</li><li class="landing-en-style-8">agents/</li><li class="landing-en-style-9">knowledge/</li><li class="cfg">rigdepot.yaml</li>
+      </ul>
+    </div>
+    <div class="an an-srv" data-node="srv" data-f="key data">
+      <p class="an-k"><b>B</b><span class="tag">Server · optional</span></p>
+      <h3>Team features</h3>
+      <p>Self-host one; switch modules on as needed</p>
+      <ul class="an-mods">
+        <li><b>Catalog</b><span>by stage and scope</span></li><li><b>Versions</b><span>ships on publish</span></li><li><b>Review</b><span>a human before sharing</span></li>
+        <li data-f="key"><b>Secrets</b><span>encrypted, owner only</span></li><li data-f="data"><b>Insight</b><span>metadata only</span></li><li><b>Audit</b><span>append-only</span></li>
+      </ul>
+    </div>
+    <div class="an an-cli" data-node="cli" data-f="bypass key data">
+      <p class="an-k"><b>C</b><span class="tag">Your computer · CLI</span></p>
+      <h3><code>rgd</code></h3>
+      <p>A single Go binary, no runtime dependencies</p>
+      <ul class="an-cmds">
+        <li><code>sync --plan</code><span>plan</span></li><li><code>sync</code><span>write</span></li><li><code>uninstall</code><span>undo</span></li><li><code>~/.rigdepot/</code><span>manifest</span></li>
+      </ul>
+      <p class="an-note" data-f="key"><i aria-hidden="true"></i>Secrets are injected at the moment of use, never written to config files</p>
+    </div>
+    <div class="an an-tools" data-node="tools" data-f="bypass">
+      <p class="an-k"><b>D</b><span class="tag">Adapters · per tool</span></p>
+      <h3>Each AI tool</h3>
+      <ul class="an-tl">
+        <li><b>Claude Code</b><span>Skill · slash command · MCP</span></li><li class="down"><b>Codex</b><span>workflows become skills</span></li><li><b>OpenCode</b><span>Skill · command · MCP</span></li><li class="more"><b>Yours</b><span>add an adapter profile</span></li>
+      </ul>
+    </div>
+    <div class="an an-own" data-node="own" data-f="data">
+      <p class="an-k"><span class="tag">Your own systems</span></p>
+      <p>Jira · GitLab · Confluence · test environments</p>
+    </div>
+    <span class="aw-l" data-w="pull">pull</span>
+    <span class="aw-l" data-w="down" data-f="key">ship</span>
+    <span class="aw-l" data-w="write">write</span>
+    <span class="aw-l long" data-w="bypass" data-f="bypass">No server? <code>rgd sync --repo</code> reads Git directly</span>
+    <span class="aw-l long" data-w="back" data-f="data">Feedback · metadata only: resource, outcome, time</span>
+    <span class="aw-l" data-w="direct" data-f="data">MCP direct · no relay</span>
+  </div>
+
+  <ol class="arch-pts">
+    <li data-focus="bypass" tabindex="0"><span class="tag">01</span><h3>Works without a server</h3><p>Individuals and small groups need only a Git repository and the command line. The server adds scopes, review, secrets, insight and audit.</p></li>
+    <li data-focus="data" tabindex="0"><span class="tag">02</span><h3>The platform never sees content</h3><p>Only metadata comes back. Prompts, code, call arguments and results stay on your computer, and MCP traffic is never relayed through the platform.</p></li>
+    <li data-focus="key" tabindex="0"><span class="tag">03</span><h3>Secrets are injected locally</h3><p>A resource only declares what it needs; each person supplies their own value. <code>rgd</code> injects it at the moment of use, so nothing the AI can read holds a plaintext secret.</p></li>
+  </ol>
+</div></section>
+
+<section class="sheet" id="cases"><div class="wrap">
+  <header class="sec-h"><p class="tag"><b>06</b>Demos</p><h2>Four scenarios,<br>step by step</h2>
+    <p>Click through each one. The output in scenarios 1 to 3 is verbatim from <code>rgd</code> <span data-b="version">v0.2.0</span> on a real computer, using the sample resources in the open-source repo; it was run with <code>--lang zh-CN</code>, so it is in Chinese (<code>rgd</code> speaks English too). Usage insight in scenario 4 is on the roadmap and not released yet, so its data is illustrative. The company, 示例科技 (“Example Tech”), and its people are fictional.</p></header>
+
+  <article class="case case-plan" id="plan">
+    <div class="case-h">
+      <p class="case-k"><b>1</b><span class="tag">Sync to this computer</span></p>
+      <h3>Before anything is written,<br>you see the list</h3>
+      <p><code>rgd sync --plan</code> runs the adapters for real in a temporary directory and diffs the result against what is there, changing nothing. Click the three moments above the list, then toggle “Allow changes to global config” and compare.</p>
+      <ul class="case-pts"><li><b>Preview before writing</b>the preview runs the same code as the real write</li><li><b>Everything can be undone</b><code>rgd uninstall</code> reverts exactly what the manifest lists</li><li><b>No silent global changes</b>only <code>rgd-</code> prefixed entries, backed up and asked first</li></ul>
+    </div>
+    <div class="plan" id="planbox">
+      <div class="plan-top">
+        <div class="plan-tabs" role="tablist" aria-label="Three moments of the same plan">
+          <button role="tab" aria-selected="true" data-mode="plan" id="tab-plan" aria-controls="plan-out"><span class="tag">1 Preview</span><code>rgd sync --plan</code></button>
+          <button role="tab" aria-selected="false" data-mode="sync" id="tab-sync" aria-controls="plan-out" tabindex="-1"><span class="tag">2 Write</span><code>rgd sync</code></button>
+          <button role="tab" aria-selected="false" data-mode="undo" id="tab-undo" aria-controls="plan-out" tabindex="-1"><span class="tag">3 Undo</span><code>rgd uninstall</code></button>
+        </div>
+      </div>
+      <div class="plan-out" id="plan-out" role="tabpanel" aria-labelledby="tab-plan" aria-live="polite">
+        <noscript><pre>$ rgd sync --plan --repo ./resources
+检测到 AI 工具：Claude Code 2.1.330 · Codex 0.172.0 · OpenCode 2.4.1
+将要写入  共 13 处 · 什么都还没改
+
+新文件和目录（全部以 rgd- 开头）
++ ~/.claude/commands/rgd-change-to-merge.md           新文件
++ ~/.claude/skills/rgd-code-review/                   新目录 · 1 个文件 · OpenCode 也从这里读
++ ~/.claude/skills/rgd-unit-testing/                  新目录 · 3 个文件 · OpenCode 也从这里读
++ ~/.agents/skills/rgd-change-to-merge/               新目录 · 1 个文件 · 这个工具没有斜杠命令，工作流以同名的 Skill 下发
++ ~/.agents/skills/rgd-code-review/                   新目录 · 1 个文件
++ ~/.agents/skills/rgd-unit-testing/                  新目录 · 3 个文件
++ ~/.config/opencode/commands/rgd-change-to-merge.md  新文件
+
+需要你同意：修改全局配置（原文件先备份到 ~/.rigdepot/backup/）
+~ ~/.claude.json                                      mcpServers.rgd-gitlab：新增
+~ ~/.claude.json                                      mcpServers.rgd-jira：新增
+~ ~/.codex/config.toml                                mcp_servers.rgd-gitlab：新增
+~ ~/.codex/config.toml                                mcp_servers.rgd-jira：新增
+~ ~/.config/opencode/opencode.json                    mcp.servers.rgd-gitlab：新增
+~ ~/.config/opencode/opencode.json                    mcp.servers.rgd-jira：新增
+
+不会改：你自己的技能、你自己的 MCP、钩子（默认不装）、项目目录
+运行「rgd sync --repo ./resources」照此写入；「rgd sync --repo ./resources --skip-global」只写新文件</pre></noscript>
+      </div>
+      <p class="plan-foot tag">Verbatim rgd v0.2.0 output (--lang zh-CN) · sample repo examples/resources · the Claude Code, Codex and OpenCode on this computer</p>
+    </div>
+  </article>
+
+  <article class="case" id="case-check">
+    <div class="case-h">
+      <p class="case-k"><b>2</b><span class="tag">Intake check</span></p>
+      <h3>A skill arrives with a plaintext token<br>and is stopped at the door</h3>
+      <p>The checks are deterministic rules, not a model's judgement, and your computer runs the same ones as the server. A version that fails never reaches anyone.</p>
+    </div>
+    <div class="term" data-steps>
+      <div class="term-bar">
+        <div class="steps" role="tablist" aria-label="The four steps of the intake check">
+          <button role="tab" aria-selected="true"><b>1</b>Submit</button><button role="tab" aria-selected="false" tabindex="-1"><b>2</b>Check</button><button role="tab" aria-selected="false" tabindex="-1"><b>3</b>Fix</button><button role="tab" aria-selected="false" tabindex="-1"><b>4</b>Publish</button>
+        </div>
+        <button class="step-next" type="button" aria-label="Next step">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="term-body">
+        <div class="step" role="tabpanel">
+          <p class="ln cmd"><i>$</i>git push origin skill/jira-triage</p>
+          <p class="ln dim">adds skills/jira-triage/ · 2 files · merge request !214</p>
+          <div class="file">
+            <p class="file-h"><code>skills/jira-triage/SKILL.md</code><span>new file · 18 lines</span></p>
+            <ol class="code">
+              <li><i>2</i><code>name: jira-triage</code></li>
+              <li class="mark-warn"><i>3</i><code>description: 处理 Jira 工单</code></li>
+              <li class="gap"><i>⋯</i><code></code></li>
+              <li><i>14</i><code>## 怎么连 Jira</code></li>
+              <li><i>16</i><code>调接口时带上这个请求头：</code></li>
+              <li class="mark-bad"><i>17</i><code>Authorization: Bearer &lt;40 位随机字符&gt;</code></li>
+              <li><i>18</i><code>地址：https://jira.example.com/rest/api/2</code></li>
+            </ol>
+          </div>
+          <p class="ln dim">→ the merge request triggers the intake check</p>
+        </div>
+        <div class="step" role="tabpanel">
+          <p class="ln cmd"><i>$</i>rgd check skills/jira-triage</p>
+          <p class="ln dim">检查了 skills/jira-triage 里的 1 个资源，规则集 v1</p>
+          <div class="chk">
+            <p class="warn"><i>!</i><b>建议修复</b><span>description</span><code>SKILL.md:3</code><em>描述说了这个技能做什么，没说什么时候用。加一句「在……时使用」。</em></p>
+            <p class="warn"><i>!</i><b>建议修复</b><span>description</span><code>SKILL.md:3</code><em>描述只有 10 个字，至少要 20 个字，AI 工具才知道什么时候用它。</em></p>
+            <p class="bad"><i>✗</i><b>必须修复</b><span>secrets</span><code>SKILL.md:17</code><em>一段 40 个字符的随机字符串，可能是凭证。改为用 ${secret:名字} 引用个人密钥。</em></p>
+          </div>
+          <p class="ln dim">必须修复 1 项 · 建议修复 2 项 · 退出码 4</p>
+          <p class="verdict bad"><b>Publishing blocked</b>A resource with a must-fix problem cannot be published. This version reaches no one.</p>
+        </div>
+        <div class="step" role="tabpanel">
+          <p class="ln dim">The author makes the two suggested fixes and pushes again</p>
+          <div class="file">
+            <p class="file-h"><code>SKILL.md</code><span>2 changes</span></p>
+            <ol class="code diff">
+              <li class="del"><i>−</i><code>description: 处理 Jira 工单</code></li>
+              <li class="add"><i>+</i><code>description: 分诊新进的 Jira 缺陷：查重、补全复现步骤、建议负责模块。用户说「看看这个缺陷」时使用</code></li>
+              <li class="del"><i>−</i><code>调接口时带上这个请求头：</code></li>
+              <li class="del"><i>−</i><code>Authorization: Bearer &lt;40 位随机字符&gt;</code></li>
+              <li class="add"><i>+</i><code>调接口时带上这个请求头（令牌由 rgd 在本机填入，这里不写）：</code></li>
+              <li class="add"><i>+</i><code>Authorization: Bearer ${secret:JIRA_API_TOKEN}</code></li>
+            </ol>
+          </div>
+          <div class="file">
+            <p class="file-h"><code>rigdepot.yaml</code><span>defined once in the repo: what it is called and where to get it, never the value</span></p>
+            <ol class="code plain">
+              <li><code>secrets:</code></li>
+              <li><code>  JIRA_API_TOKEN:</code></li>
+              <li><code>    label: Jira API 令牌</code></li>
+              <li><code>    howto: Jira → 个人设置 → 安全 → API 令牌</code></li>
+            </ol>
+          </div>
+        </div>
+        <div class="step" role="tabpanel">
+          <p class="ln cmd"><i>$</i>rgd check skills/jira-triage</p>
+          <p class="ln dim">检查了 skills/jira-triage 里的 1 个资源，规则集 v1</p>
+          <div class="chk"><p class="ok"><i>✓</i><b>通过</b><span>没有要修的。</span></p></div>
+          <p class="ln dim">exit code 0 · the server runs the same rule set before publishing</p>
+          <div class="pub">
+            <p class="pub-h"><span class="dot"></span><b>jira-triage</b><span class="tag">Published · Shop · required</span></p>
+            <dl><div><dt>Review</dt><dd>merge request !214 approved and imported as a new version</dd></div><div><dt>Delivery</dt><dd>members of Shop get it on their next <code>rgd sync</code></dd></div><div><dt>Secrets</dt><dd>the file holds only the reference <code>${secret:JIRA_API_TOKEN}</code>; each person sets their own value with <code>rgd secret set JIRA_API_TOKEN</code>, kept on their own computer only</dd></div></dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="case" id="case-adapt">
+    <div class="case-h">
+      <p class="case-k"><b>3</b><span class="tag">One workflow, at home in every tool</span></p>
+      <h3>One “change to merge” workflow,<br>in the shape each tool understands</h3>
+      <p>The workflow is written once. In Claude Code and OpenCode it becomes a slash command; Codex has no slash commands, so there it becomes a skill of the same name. The steps are not in these files: each time the AI runs <code>rgd flow next</code> it gets one step, and it does not get the next until the checks of the last one pass.</p>
+    </div>
+    <div class="term adapt" data-steps>
+      <div class="term-bar">
+        <div class="steps" role="tablist" aria-label="Which tool">
+          <button role="tab" aria-selected="true">Claude Code</button><button role="tab" aria-selected="false" tabindex="-1">Codex</button><button role="tab" aria-selected="false" tabindex="-1">OpenCode</button><button role="tab" aria-selected="false" tabindex="-1">rgd flow next</button>
+        </div>
+        <button class="step-next" type="button" aria-label="Next">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="adapt-in">
+        <div class="adapt-src">
+          <p class="tag">Source · written once (excerpt)</p>
+          <div class="file">
+            <p class="file-h"><code>workflows/change-to-merge.yaml</code></p>
+            <ol class="code plain"><li><code>meta:</code></li><li><code>  name: 从改动到合并</code></li><li><code>  summary: 补单元测试 → 提交前自查 → 由人确认后再提合并请求</code></li><li><code>  try: /rgd-change-to-merge SHOP-1287</code></li><li><code>steps:</code></li><li><code>  - use: unit-testing</code></li><li><code>    checks:</code></li><li><code>      - { text: 单元测试全部通过, by: command, run: "./gradlew test -q" }</code></li><li><code>  - use: code-review</code></li><li><code>    checks:</code></li><li><code>      - { text: 自查结论已由人确认, by: human }</code></li><li><code>    forbid: [推送代码, 提交合并请求]</code></li><li><code>    then: confirm</code></li></ol>
+          </div>
+        </div>
+        <div class="adapt-arrow" aria-hidden="true"><span></span></div>
+        <div class="term-body">
+          <div class="step" role="tabpanel">
+            <p class="tag">In Claude Code · slash command</p>
+            <ul class="tree"><li class="dir">~/.claude/</li><li class="dir l1">commands/</li><li class="l2 new">rgd-change-to-merge.md<span>new file</span></li><li class="dir l1">skills/</li><li class="l2 had">rgd-unit-testing/<span>skills it uses, installed in the same sync</span></li><li class="l2 had">rgd-code-review/<span>same</span></li></ul>
+            <ol class="code plain out"><li><code>---</code></li><li class="hi"><code>description: "补单元测试 → 提交前自查 → 由人确认后再提合并请求 — 改完一个任务，准备提合并请求时 (workflow 从改动到合并, 2 steps)"</code></li><li><code>---</code></li><li><code># 从改动到合并</code></li><li><code>The workflow has 2 steps. You do not get them all at once: the command line hands them out one at a time, and only once the checks of the step before have passed.</code></li><li><code>1. In the project's directory, run:</code></li><li><code>   rgd flow next change-to-merge</code></li></ol>
+            <p class="how"><span class="tag">How to use</span>type <code>/rgd-change-to-merge SHOP-1287</code></p>
+          </div>
+          <div class="step" role="tabpanel">
+            <p class="tag">In Codex · <b class="down">downgraded to a skill</b></p>
+            <ul class="tree"><li class="dir">~/.agents/skills/</li><li class="l1 new">rgd-change-to-merge/SKILL.md<span>new directory · this tool has no slash commands, so the workflow ships as a skill of the same name</span></li><li class="l1 had">rgd-unit-testing/<span>skills it uses</span></li><li class="l1 had">rgd-code-review/<span>same</span></li></ul>
+            <ol class="code plain out"><li><code>---</code></li><li><code>name: "rgd-change-to-merge"</code></li><li><code>description: "补单元测试 → 提交前自查 → 由人确认后再提合并请求 — 改完一个任务，准备提合并请求时 (workflow 从改动到合并, 2 steps)"</code></li><li><code>---</code></li><li><code># 从改动到合并</code></li><li class="hi"><code>This is a workflow. Follow it when the person asks for "从改动到合并" or names `rgd-change-to-merge`.</code></li><li><code>1. In the project's directory, run:</code></li><li><code>   rgd flow next change-to-merge</code></li></ol>
+            <p class="how"><span class="tag">How to use</span>say “从改动到合并” (the workflow's name), or name <code>rgd-change-to-merge</code></p>
+          </div>
+          <div class="step" role="tabpanel">
+            <p class="tag">In OpenCode · command</p>
+            <ul class="tree"><li class="dir">~/.config/opencode/</li><li class="dir l1">commands/</li><li class="l2 new">rgd-change-to-merge.md<span>new file · byte-for-byte the same as Claude Code's</span></li><li class="dir">~/.claude/skills/</li><li class="l1 had">rgd-unit-testing/<span>OpenCode reads it from here too; no second copy</span></li></ul>
+            <ol class="code plain out"><li><code>---</code></li><li class="hi"><code>description: "补单元测试 → 提交前自查 → 由人确认后再提合并请求 — 改完一个任务，准备提合并请求时 (workflow 从改动到合并, 2 steps)"</code></li><li><code>---</code></li><li><code># 从改动到合并</code></li><li><code>The workflow has 2 steps. You do not get them all at once: the command line hands them out one at a time, and only once the checks of the step before have passed.</code></li><li><code>1. In the project's directory, run:</code></li><li><code>   rgd flow next change-to-merge</code></li></ol>
+            <p class="how"><span class="tag">How to use</span>type <code>/rgd-change-to-merge SHOP-1287</code></p>
+          </div>
+          <div class="step" role="tabpanel">
+            <p class="tag">The AI runs, in the project directory</p>
+            <p class="ln cmd"><i>$</i>rgd flow next change-to-merge</p>
+            <ol class="code plain out"><li class="hi"><code>从改动到合并 · 第 1 步（共 2 步）</code></li><li><code>  用 Skill rgd-unit-testing（单元测试） 来做</code></li><li><code>  还会用到 知识库 rgd-eng-handbook（研发规范手册） —— 这台电脑上没装：请本人运行「rgd enable eng-handbook」再同步</code></li><li><code>  这一步结束时的检查项：</code></li><li><code>    - 新增和改动的逻辑都有单元测试 · 由你自查：给出证据</code></li><li><code>    - 单元测试全部通过 · 由 rgd 执行：./gradlew test -q</code></li><li><code>只做这一步。做完后运行「rgd flow next change-to-merge」。</code></li></ol>
+            <p class="how"><span class="tag">Then</span>run it again once the step is done: <code>rgd</code> runs command checks itself, self-checks need <code>--evidence</code>, and human sign-offs get <code>--confirmed</code> only after the person says yes</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="case" id="case-friction">
+    <div class="case-h">
+      <p class="case-k"><b>4</b><span class="tag">Feedback and issues · roadmap, not yet released</span></p>
+      <h3>An MCP server crosses its error threshold,<br>and an issue opens itself</h3>
+      <p>Each call reports back only a few fields. When the error rate stays over the line, the evidence is gathered into an issue for the maintainer; once it is fixed, the issue closes itself.</p>
+    </div>
+    <div class="term fr" data-steps>
+      <div class="term-bar">
+        <div class="steps" role="tablist" aria-label="Four steps from report to fix">
+          <button role="tab" aria-selected="true"><b>1</b>Report</button><button role="tab" aria-selected="false" tabindex="-1"><b>2</b>Threshold</button><button role="tab" aria-selected="false" tabindex="-1"><b>3</b>Issue</button><button role="tab" aria-selected="false" tabindex="-1"><b>4</b>Fix</button>
+        </div>
+        <button class="step-next" type="button" aria-label="Next step">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="fr-in">
+        <figure class="fr-chart">
+          <figcaption><span class="tag">Confluence MCP · daily error rate</span><b id="fr-now">4.8%</b></figcaption>
+          <svg id="fr-svg" role="img" aria-label="Daily error rate of the Confluence MCP server over 14 days: around 5% for the first 6 days, then rising to 34.5%, above the 30% threshold; after a fix is released it falls back below 6%."></svg>
+        </figure>
+        <div class="term-body">
+          <div class="step" role="tabpanel">
+            <p class="tag">Everything a call reports</p>
+            <ol class="ev">
+              <li><time>09:12:04</time><code>mcp/confluence</code><span>Claude Code</span><b class="bad">failed</b><span>10.0s · timeout</span></li>
+              <li><time>09:12:31</time><code>mcp/jira</code><span>Codex</span><b class="ok">ok</b><span>0.8s</span></li>
+              <li><time>09:13:02</time><code>mcp/confluence</code><span>Codex</span><b class="bad">failed</b><span>10.0s · timeout</span></li>
+              <li><time>09:13:40</time><code>skill/unit-testing</code><span>OpenCode</span><b class="ok">ok</b><span>41s</span></li>
+              <li><time>09:14:11</time><code>mcp/confluence</code><span>OpenCode</span><b class="bad">failed</b><span>0.3s · 401</span></li>
+            </ol>
+            <p class="blind-note">No prompts, no code, no call arguments or results.</p>
+          </div>
+          <div class="step" role="tabpanel">
+            <p class="tag">Last 7 days</p>
+            <dl class="fr-stats"><div><dt>Calls</dt><dd>412</dd></div><div><dt>Errors</dt><dd>142</dd></div><div><dt>Error rate</dt><dd class="bad">34.5%</dd></div><div><dt>Threshold</dt><dd>30%</dd></div></dl>
+            <p class="verdict warn"><b>Over the line</b>Above the threshold three days running, affecting 63 people.</p>
+          </div>
+          <div class="step" role="tabpanel">
+            <div class="clue">
+              <p class="clue-h"><span class="tag">Issue #42 · opened automatically · high</span></p>
+              <h4>Confluence MCP keeps failing to connect</h4>
+              <p>412 calls in the last 7 days, 142 errors: an error rate of 34.5%, above the 30% threshold. 63 people affected.</p>
+              <ul><li><b>118</b>connection timeout (10 s)</li><li><b>24</b>401 unauthorized</li></ul>
+              <p class="clue-f"><span>Assigned to the maintainer · Platform team</span><span>Attached: breakdown by tool and version</span></p>
+            </div>
+          </div>
+          <div class="step" role="tabpanel">
+            <div class="pub">
+              <p class="pub-h"><span class="dot"></span><b>confluence v5</b><span class="tag">Published</span></p>
+              <dl><div><dt>Changed</dt><dd>timeout raised from 10 s to 30 s; an expired token now asks you to reconfigure instead of failing with 401</dd></div><div><dt>Result</dt><dd>error rate back below 6%</dd></div><div><dt>Issue</dt><dd>#42 closed automatically after three days below the threshold</dd></div></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</div></section>
+
+<section class="sheet" id="try"><div class="wrap"><header class="sec-h"><p class="tag">TEAM WORKSPACE</p><h2>Your team’s resources.<br>Ready when you are.</h2><p>Log in with your Rigdepot account to browse published skills and connect your coding tools.</p></header><button type="button" class="btn primary" data-login>Log in to Rigdepot</button></div></section>
+
+<section class="sheet" id="open"><div class="wrap">
+  <header class="sec-h"><p class="tag"><b>08</b>Open source</p><h2>Fully open source.<br>What you say now gets built</h2>
+    <p>The whole project is Apache-2.0: self-host it, use it commercially, fork it. There is no paid edition and no API reserved for paying users; optional modules are simply off by default and need no licence to switch on. Agents write, review and release the code; people set the direction and make the calls, and accepted feedback becomes tasks.</p></header>
+  <div class="open2">
+    <dl class="terms">
+      <div><dt>License</dt><dd>Apache-2.0</dd></div><div><dt>Self-host</dt><dd>Yes</dd></div><div><dt>Commercial use</dt><dd>Yes</dd></div><div><dt>Fork</dt><dd>Yes</dd></div><div><dt>Paid edition</dt><dd>None</dd></div>
+    </dl>
+    <ol class="join">
+      <li><span class="tag"></span><div><b>Source on GitHub, <span data-b="version">v0.2.0</span> released</b><p>Both the command line <code>rgd</code> and the server <code>rgd-server</code> are ready to install. On macOS and Linux, Homebrew: <code>brew install --cask code2rich/tap/rigdepot</code>; on Windows, Scoop; or install from a server your team runs. Packages for every platform, checksums and the container image are on the releases page.</p><a class="link-arrow" data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">View source<span class="sr"> (opens in a new tab)</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a> <a class="link-arrow" data-link="releases" href="https://github.com/code2rich/rigdepot/releases/latest" target="_blank" rel="noopener">Downloads and release notes<span class="sr"> (opens in a new tab)</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a></div></li>
+      <li data-community="discord" hidden><span class="tag"></span><div><b>Chat on Discord</b><p>Everyday conversation, half-formed ideas and the daily progress of development all happen here. Just say what is on your mind; it is easier than writing up formal feedback.</p><a class="link-arrow" data-community="discord" hidden target="_blank" rel="noopener"><span class="ico" data-icon="discord"></span>Join Discord<span class="sr"> (opens in a new tab)</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg></a></div></li>
+      <li><span class="tag"></span><div><b>Tell us where your team gets stuck</b><p>Which tools, how many people, which step hurts most. If the tool you use is not listed, tell us too: an adapter profile for it can be your first pull request, and the steps are in the repo's CONTRIBUTING guide.</p><a class="link-arrow" href="#login" data-login>Send feedback <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></li>
+    </ol>
+  </div>
+
+  <div class="star-cta">
+    <p><b>Find it useful? Give it a star on GitHub.</b>It helps more teams find it.</p>
+    <a class="btn star" data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener"><span class="ico" data-icon="star"></span>Star<span class="n" data-stars hidden></span><span class="sr"> (opens in a new tab)</span></a>
+  </div>
+
+  <div class="faq" id="faq">
+    <h2 class="tag">FAQ</h2>
+    <details><summary>What is Rigdepot?</summary><p><span data-b="name">Rigdepot</span> is an open-source tool for software teams that use AI coding agents. It keeps the team's skills, MCP servers, workflows and agents in one Git repository and, with the command line <code>rgd</code>, installs them into Claude Code, Codex and OpenCode on each person's computer, showing every change before it is written and undoing all of it on request. An optional self-hosted server adds access scopes, personal secrets, review, audit and feedback.</p></details>
+    <details><summary>How is it different from maintaining ~/.claude and friends by hand?</summary><p>By hand, the same MCP server is set up in every tool by every person, in different formats and at different versions, often with tokens written straight into config files. With <span data-b="name">Rigdepot</span> a resource is written once in a reviewed, versioned Git repository, and <code>rgd</code> writes it into each tool in that tool's own format: you preview first with <code>rgd sync --plan</code>, every write is recorded in a local manifest, global config only gains or loses prefixed entries (backed up, and only with your permission), values you set yourself are never overwritten, and personal secrets are injected on your machine only.</p></details>
+    <details><summary>Which AI coding tools does it support?</summary><p><span data-b="version">v0.2.0</span> supports Claude Code, Codex and OpenCode, each verified against the real tool. Where a tool lacks a feature, the resource is downgraded and you are told: Codex has no slash commands, so a workflow ships there as a skill of the same name. Only tools installed on the computer are written to, and <code>--tool</code> limits a sync to some of them. More adapters are on the roadmap. The command line runs on macOS, Linux and Windows; Windows is a preview in this version, with known limitations in the <a href="https://github.com/code2rich/rigdepot/releases/latest" target="_blank" rel="noopener">release notes<span class="sr"> (opens in a new tab)</span></a>.</p></details>
+    <details><summary>Do I need to run a server?</summary><p>No. <code>rgd sync --repo</code> installs straight from any Git repository you can clone, or from a local directory; preview, status and drift detection, intake checks and uninstall all work. When the team wants a shared catalog, access scopes, personal secrets, review, audit and feedback, self-host <code>rgd-server</code> (Docker Compose, the container image, or Debian / RPM packages).</p></details>
+    <details><summary>How do I uninstall it?</summary><p><code>rgd uninstall</code> reverts everything listed in the local manifest and touches nothing else. Then remove the command itself: <code>brew uninstall --cask rigdepot</code> if you used Homebrew, <code>scoop uninstall rigdepot</code> for Scoop, or delete <code>~/.local/bin/rgd</code> if you used the script.</p></details>
+    <details><summary>Is it open source? Does it cost anything?</summary><p>Fully open source under Apache-2.0, and free: self-host it, use it commercially, fork it. There is no paid edition and no API reserved for paying users; optional modules are simply off by default and need no licence to switch on. The source is on <a href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a>.</p></details>
+    <details><summary>How is it different from the AI tools' official plugin marketplaces?</summary><p>An official marketplace serves only its own tool, with no organisation-level scopes, secrets, review or feedback. We treat marketplaces as delivery channels: where a tool has a native plugin mechanism, the adapter generates a plugin for it and installs it with the tool's own command.</p></details>
+  </div>
+</div></section>
+
+<section class="closing"><div class="wrap">
+  <p class="tag">Loading dock open</p>
+  <h2>Where does<br>your team get stuck?</h2>
+  <div class="cta"><a class="btn primary" href="#login" data-login>Tell us about it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">View the source on GitHub<span class="sr"> (opens in a new tab)</span></a></div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div><span data-b="name">Rigdepot</span> · Apache-2.0 · <span data-b="version">v0.2.0</span> · All demo data is fictional</div>
+  <nav aria-label="Footer"><a data-link="repo" href="https://github.com/code2rich/rigdepot" target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a><a data-link="releases" href="https://github.com/code2rich/rigdepot/releases/latest" target="_blank" rel="noopener">Downloads<span class="sr"> (opens in a new tab)</span></a><a href="#login" data-login>Prototype</a><a href="#login" data-login>Feedback</a><a data-community="discord" hidden target="_blank" rel="noopener">Discord<span class="sr"> (opens in a new tab)</span></a><a href="assets/landing/assets/LICENSES.txt">Third-party licenses</a></nav>
+</div></footer>
+
+<dialog id="landing-login" class="landing-login" aria-labelledby="login-heading"><div class="login-panel"><button type="button" id="login-close" class="icon-btn login-close" aria-label="Close">×</button><p class="tag">RIGDEPOT / TEAM WORKSPACE</p><h2 id="login-heading">Log in to Rigdepot</h2><div id="login-methods"></div><form id="landing-login-form" novalidate><label for="login-username">Account</label><input id="login-username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required><label for="login-password">Password</label><div class="login-password"><input id="login-password" name="password" type="password" autocomplete="current-password" required><button type="button" id="login-password-toggle" class="login-password-toggle" aria-pressed="false" aria-controls="login-password" aria-label="Show password"><svg class="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></div><button class="btn primary" id="login-submit" type="submit">Log in</button></form><p id="login-error" role="alert" aria-live="polite"></p><p class="login-note">First time with a local account? Open the link in your invitation email to set a password.</p></div></dialog></body></html>
