@@ -39,6 +39,12 @@ type draftInput struct {
 	ifMatch      *string
 	checkIfMatch bool
 	createOnly   bool
+	update       *skillUpdate
+}
+
+type skillUpdate struct {
+	version int
+	etag    string
 }
 
 // DraftResult is what saving a draft did.
@@ -67,6 +73,9 @@ func (s *Service) saveDraft(ctx context.Context, a access.Actor, in draftInput) 
 	var res DraftResult
 	err = s.write(ctx, a, func(o *op) error {
 		now := s.millis()
+		if err := o.tx.Lock(ctx, "catalog.resource:"+c.Ref.Code); err != nil {
+			return err
+		}
 		row, found, err := s.findRow(ctx, o.tx, c.Ref.Code)
 		if err != nil {
 			return err
@@ -93,6 +102,11 @@ func (s *Service) saveDraft(ctx context.Context, a access.Actor, in draftInput) 
 			if err := o.check(access.ActionResourceEdit, row.target(), obj); err != nil {
 				return err
 			}
+			if in.update != nil {
+				if err := matchSkillUpdate(row.Resource, *in.update); err != nil {
+					return err
+				}
+			}
 			if adopt {
 				if _, err := o.tx.ExecContext(ctx, `UPDATE resources SET source_id = ? WHERE id = ?`, in.sourceID, row.ID); err != nil {
 					return err
@@ -109,11 +123,14 @@ func (s *Service) saveDraft(ctx context.Context, a access.Actor, in draftInput) 
 			if err != nil {
 				return err
 			}
-			if in.checkIfMatch && has {
+			if in.update != nil && has {
+				return ErrPreconditionFailed
+			}
+			if in.checkIfMatch {
 				switch {
-				case in.ifMatch == nil:
+				case has && in.ifMatch == nil:
 					return ErrPreconditionRequired
-				case *in.ifMatch != d.ETag():
+				case in.ifMatch != nil && (!has || *in.ifMatch != d.ETag()):
 					return ErrPreconditionFailed
 				}
 			}
@@ -142,6 +159,9 @@ func (s *Service) saveDraft(ctx context.Context, a access.Actor, in draftInput) 
 			}
 			earlier = append(d.Checks.Findings, live.Checks.Findings...)
 		} else {
+			if in.update != nil || in.ifMatch != nil {
+				return ErrPreconditionFailed
+			}
 			row, err = s.createRow(o, c, in, productIDs, now)
 			if err != nil {
 				return err
@@ -528,6 +548,83 @@ func (s *Service) PutDefinition(ctx context.Context, a access.Actor, code, kindI
 // the resource read and checked like an import. The caller bounds the size of data.
 func (s *Service) Upload(ctx context.Context, a access.Actor, code, kindID string, data []byte, ifMatch *string) (DraftResult, error) {
 	return s.upload(ctx, a, code, kindID, data, ifMatch, false)
+}
+
+// UpdateSkillDraft submits a native skill tree against a published version and a
+// resource revision with no draft. Published metadata stays under console control.
+func (s *Service) UpdateSkillDraft(ctx context.Context, a access.Actor, code string, version int, etag string, data []byte) (DraftResult, error) {
+	if version < 1 {
+		return DraftResult{}, invalid(FieldError{Field: "base_version", Code: "minimum"})
+	}
+	row, err := s.managed(ctx, a, code)
+	if err != nil {
+		return DraftResult{}, err
+	}
+	if err := s.can(ctx, a, access.ActionResourceEdit, row.target()); err != nil {
+		return DraftResult{}, err
+	}
+	if row.Origin == OriginRepo {
+		return DraftResult{}, ErrFromRepository.with(map[string]any{"source": s.sourceName(ctx, s.db, row.SourceID)})
+	}
+	update := skillUpdate{version: version, etag: etag}
+	if err := matchSkillUpdate(row.Resource, update); err != nil {
+		return DraftResult{}, err
+	}
+	live, err := s.version(ctx, s.db, row.ID, version)
+	if err != nil {
+		return DraftResult{}, err
+	}
+	es, err := readArchive(data)
+	if err != nil {
+		return DraftResult{}, err
+	}
+	es = stripRoot(es)
+	for _, e := range es {
+		name, _, _ := strings.Cut(e.name, "/")
+		if strings.EqualFold(name, "meta.yaml") {
+			return DraftResult{}, invalid(FieldError{Field: e.name, Code: "managed_metadata"})
+		}
+	}
+	baseFiles, err := files(ctx, s.db, live.Bundle)
+	if err != nil {
+		return DraftResult{}, err
+	}
+	meta, err := baseFiles.ReadFile("meta.yaml")
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return DraftResult{}, err
+	}
+	if err == nil {
+		es = append(es, entry{name: "meta.yaml", typ: tar.TypeReg, mode: 0o644, data: meta})
+	}
+	var contents [][]byte
+	for _, e := range es {
+		contents = append(contents, e.data)
+	}
+	k, ok := s.lookupKind(resource.KindSkill)
+	if !ok {
+		return DraftResult{}, invalid(FieldError{Field: "kind", Code: "unknown"})
+	}
+	c, err := s.single(ctx, k, code, es, secretNames(nil, contents...))
+	if err != nil {
+		return DraftResult{}, err
+	}
+	if n := c.Report.Counts().Blocking; n > 0 {
+		return DraftResult{}, ErrCheckBlocked.with(map[string]any{"blocking": n})
+	}
+	return s.saveDraft(ctx, a, draftInput{c: c, origin: OriginUpload, update: &update})
+}
+
+func matchSkillUpdate(r Resource, update skillUpdate) error {
+	if r.Kind != resource.KindSkill {
+		return ErrKindMismatch.with(map[string]any{"kind": r.Kind})
+	}
+	if err := matchResource(r, update.etag); err != nil {
+		return err
+	}
+	if r.Origin != OriginUpload || r.Status != StatusPublished || r.Version != update.version || r.HasDraft {
+		return ErrPreconditionFailed
+	}
+	return nil
 }
 
 // CreateSkillDraft creates a new skill and draft in one transaction.

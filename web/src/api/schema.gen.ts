@@ -891,7 +891,8 @@ export interface paths {
          *     one (`400 resource.personal_env_not_dev`).
          *
          *     When the resource already has a draft, `If-Match` with its ETag is
-         *     required. Saving runs the same checks as an import.
+         *     required. When no draft exists, supplying a stale `If-Match` returns
+         *     `412`. Saving runs the same checks as an import.
          */
         put: operations["putDraft"];
         post?: never;
@@ -921,7 +922,8 @@ export interface paths {
          *     read: `413`). Unpacking applies the same path-safety rules as an
          *     import (`400 bundle.unsafe_path`), then the same checks. `kind` is
          *     needed when the upload creates the resource. When the resource
-         *     already has a draft, `If-Match` with its ETag is required.
+         *     already has a draft, `If-Match` with its ETag is required; supplying
+         *     a stale `If-Match` when no draft exists returns `412`.
          */
         put: operations["uploadDraftBundle"];
         post?: never;
@@ -944,6 +946,55 @@ export interface paths {
          * @description Creates a draft only when the resource code is unused. The check and draft creation are atomic. The operation never publishes or updates an existing resource.
          */
         put: operations["createSkillDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/resources/{code}/adopt-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attach a published uploaded skill to a resource repository
+         * @description Requires platform source management and permission to edit the skill.
+         *     The selected source's live Git head must match the full reviewed commit,
+         *     and the skill at that head must match the published bundle byte for byte,
+         *     including metadata and executable flags. A pending draft prevents
+         *     adoption. The binding changes in place with an audit entry. Resource
+         *     identity, owner, scope, version history and published content are retained.
+         */
+        post: operations["adoptSkillSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/resources/{code}/draft/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Submit local edits as a draft of a published skill
+         * @description Applies to an uploaded skill with no pending draft. The installed
+         *     published version and the resource ETag from the preview must both
+         *     match in the transaction that creates the draft. A draft created or
+         *     discarded after the preview invalidates the resource ETag. The archive
+         *     contains the skill files; the server carries over published metadata.
+         */
+        put: operations["updateSkillDraft"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5840,6 +5891,86 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            default: components["responses"]["Problem"];
+        };
+    };
+    adoptSkillSource: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The managed resource ETag. Missing is `428`; stale is `412`. */
+                "If-Match"?: components["schemas"]["Etag"];
+            };
+            path: {
+                code: components["parameters"]["ResourceCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "source_id": "0193a4b2-6c1e-7a00-8000-000000000701",
+                 *       "source_etag": "\"s-0193a4b2-6c1e-7a00-8000-000000000701-1\"",
+                 *       "commit": "3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a"
+                 *     }
+                 */
+                "application/json": {
+                    source_id: components["schemas"]["Id"];
+                    source_etag: components["schemas"]["Etag"];
+                    commit: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The existing resource is now bound to the Git source. */
+            200: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedResource"];
+                };
+            };
+            412: components["responses"]["PreconditionFailed"];
+            428: components["responses"]["PreconditionRequired"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateSkillDraft: {
+        parameters: {
+            query: {
+                base_version: number;
+            };
+            header?: {
+                /** @description The managed resource ETag from the preview. Missing is `428`; stale is `412`. */
+                "If-Match"?: string;
+            };
+            path: {
+                code: components["parameters"]["ResourceCode"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /** @example <zip archive> */
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description A draft was created. The published version is unchanged. */
+            200: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Draft"];
+                };
+            };
+            412: components["responses"]["PreconditionFailed"];
+            428: components["responses"]["PreconditionRequired"];
             default: components["responses"]["Problem"];
         };
     };

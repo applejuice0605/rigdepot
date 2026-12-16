@@ -125,6 +125,43 @@ func TestSourcesAPI(t *testing.T) {
 	f.call("GET", "/api/v1/resources/unit-testing", testAdmin, nil, nil, http.StatusOK)
 }
 
+func TestAdoptSkillSourceAPI(t *testing.T) {
+	af := newAPIWith(t, fixtureOptions{background: true, setup: func(app *App) {
+		app.catalogOptions.Kinds, app.catalogOptions.Rules = catalogtest.Kinds(), catalogtest.Rules()
+		app.catalogOptions.AllowLocalSources = true
+		app.cfg.Git = testenv.NeedGit(t)
+	}})
+	f := &catalogFixture{apiFixture: af, t: t}
+	const root = "/api/v1/resources/unit-testing"
+	archive := zipFiles(t, map[string]string{
+		"SKILL.md":    "---\nname: unit-testing\ndescription: Writes unit tests.\n---\nSteps.\n",
+		"meta.yaml":   "name: Unit testing\nwhen: When a change needs tests\n",
+		"extra/y.txt": "y\n",
+	})
+	draft := f.call("PUT", root+"/draft/intake", testAdmin, archive,
+		map[string]string{"Content-Type": "application/octet-stream"}, http.StatusCreated)
+	f.call("POST", root+"/publish", testAdmin, []byte(`{}`), map[string]string{"If-Match": draft.Header().Get("ETag")}, http.StatusCreated)
+	current := f.call("GET", root, testAdmin, nil, nil, http.StatusOK)
+	source := decode[httpapi.Source](t, f.call("POST", "/api/v1/sources", testAdmin,
+		jsonBody(map[string]string{"name": "git", "url": localRepo(t), "branch": "main"}), nil, http.StatusCreated))
+	source = f.waitForPull(source.Id)
+	if source.LastPull == nil || source.LastPull.Commit == nil {
+		t.Fatalf("could not determine reviewed source commit: %+v", source.LastPull)
+	}
+	body := jsonBody(map[string]string{"source_id": source.Id, "source_etag": source.Etag, "commit": *source.LastPull.Commit})
+	match := map[string]string{"If-Match": current.Header().Get("ETag")}
+	f.call("POST", root+"/adopt-source", "", body, match, http.StatusUnauthorized)
+	f.call("POST", root+"/adopt-source", testMember, body, match, http.StatusForbidden)
+	f.call("POST", root+"/adopt-source", testAdmin, body, nil, http.StatusPreconditionRequired)
+	out := f.call("POST", root+"/adopt-source", testAdmin, body, match, http.StatusOK)
+	r := decode[httpapi.ManagedResource](t, out)
+	if r.Origin != httpapi.OriginRepo || r.Source == nil || r.Source.Id != source.Id ||
+		r.Version == nil || *r.Version != 1 || r.HasDraft || r.Etag != out.Header().Get("ETag") {
+		t.Fatalf("adopt response: %s", out.Body)
+	}
+	f.call("POST", root+"/adopt-source", testAdmin, body, match, http.StatusPreconditionFailed)
+}
+
 // waitForPull polls a source until its pull is no longer running.
 func (f *catalogFixture) waitForPull(id string) httpapi.Source {
 	f.t.Helper()

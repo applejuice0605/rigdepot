@@ -106,17 +106,91 @@ func jsonBody(v any) []byte {
 
 func skillZip(t *testing.T, body string) []byte {
 	t.Helper()
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-	for name, data := range map[string]string{
+	return zipFiles(t, map[string]string{
 		"unit-testing/SKILL.md":  "---\nname: unit-testing\ndescription: Writes unit tests.\n---\n" + body,
 		"unit-testing/meta.yaml": "name: Unit testing\nwhen: When a change needs tests\nmaintainers: [maint]\n",
-	} {
+	})
+}
+
+func zipFiles(t *testing.T, files map[string]string) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	for name, data := range files {
 		w, _ := zw.Create(name)
 		w.Write([]byte(data))
 	}
 	zw.Close()
 	return buf.Bytes()
+}
+
+func TestSkillUpdatePreconditions(t *testing.T) {
+	f := newCatalogAPI(t)
+	const root = "/api/v1/resources/unit-testing"
+	const upload = root + "/draft/bundle?kind=skill"
+	const updateV1 = root + "/draft/update?base_version=1"
+	headers := func(etag string) map[string]string {
+		h := map[string]string{"Content-Type": "application/octet-stream"}
+		if etag != "" {
+			h["If-Match"] = etag
+		}
+		return h
+	}
+	revision := func() string {
+		t.Helper()
+		return f.call("GET", root, testAdmin, nil, nil, http.StatusOK).Header().Get("ETag")
+	}
+	publish := func(draftETag string) {
+		t.Helper()
+		f.call("POST", root+"/publish", testAdmin, []byte(`{}`), map[string]string{"If-Match": draftETag}, http.StatusCreated)
+	}
+	native := zipFiles(t, map[string]string{
+		"SKILL.md": "---\nname: unit-testing\ndescription: Writes unit tests.\n---\nLocal edits.\n",
+	})
+	draft := f.call("PUT", upload, testAdmin, skillZip(t, "Original.\n"), headers(""), http.StatusCreated)
+	publish(draft.Header().Get("ETag"))
+	v1ETag := revision()
+	f.call("PUT", updateV1, "", native, headers(v1ETag), http.StatusUnauthorized)
+	f.call("PUT", updateV1, testMember, native, headers(v1ETag), http.StatusForbidden)
+	f.call("PUT", updateV1, testMaintainer, native, headers(""), http.StatusPreconditionRequired)
+	f.call("PUT", updateV1, testMaintainer, skillZip(t, "Metadata from a local archive.\n"), headers(v1ETag), http.StatusBadRequest)
+
+	pending := f.call("PUT", upload, testMaintainer, skillZip(t, "Console edits.\n"), headers(""), http.StatusOK)
+	f.call("PUT", updateV1, testMaintainer, native, headers(v1ETag), http.StatusPreconditionFailed)
+	f.call("PUT", updateV1, testMaintainer, native, headers(revision()), http.StatusPreconditionFailed)
+	f.call("DELETE", root+"/draft", testAdmin, nil, map[string]string{"If-Match": pending.Header().Get("ETag")}, http.StatusNoContent)
+	f.call("PUT", updateV1, testMaintainer, native, headers(v1ETag), http.StatusPreconditionFailed)
+
+	// Both requests observed the same revision and no draft. Only one can commit.
+	match := revision()
+	replies := make(chan int, 2)
+	for range 2 {
+		go func() {
+			req := httptest.NewRequest("PUT", updateV1, bytes.NewReader(native))
+			for k, v := range headers(match) {
+				req.Header.Set(k, v)
+			}
+			req.Header.Set(testUser, testMaintainer)
+			rec := httptest.NewRecorder()
+			f.h.ServeHTTP(rec, req)
+			replies <- rec.Code
+		}()
+	}
+	codes := []int{<-replies, <-replies}
+	slices.Sort(codes)
+	if !slices.Equal(codes, []int{http.StatusOK, http.StatusPreconditionFailed}) {
+		t.Fatalf("concurrent submissions: %v", codes)
+	}
+	saved := f.call("GET", root+"/draft", testAdmin, nil, nil, http.StatusOK)
+	body := decode[httpapi.Draft](t, saved)
+	if body.BaseVersion == nil || *body.BaseVersion != 1 || body.Meta.Name != "Unit testing" {
+		t.Fatalf("draft baseline or metadata changed: %s", saved.Body)
+	}
+	publish(saved.Header().Get("ETag"))
+	f.call("PUT", updateV1, testMaintainer, native, headers(revision()), http.StatusPreconditionFailed)
+	f.call("PUT", upload, testMaintainer, skillZip(t, "Stale legacy update.\n"), headers(saved.Header().Get("ETag")), http.StatusPreconditionFailed)
+	f.call("GET", root+"/draft", testAdmin, nil, nil, http.StatusNotFound)
+	f.call("PUT", root+"/draft/update?base_version=2", testMaintainer, native, headers(revision()), http.StatusOK)
 }
 
 func TestCatalogAPI(t *testing.T) {

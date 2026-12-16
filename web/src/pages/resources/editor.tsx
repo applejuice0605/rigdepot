@@ -30,6 +30,7 @@ import { isStale, parseDefinition, putDocument, tooBig, uploadBundle } from './c
 import { refusalKnown } from './refusal'
 import { BasicFields, DeliveryFields, changes, settingsOf, type Settings } from './fields'
 import { DIRECTORY_KINDS } from './labels'
+import { AdoptSourceDialog } from './adopt-source'
 
 type Resource = Schemas['ManagedResource']
 type Draft = Schemas['Draft']
@@ -40,6 +41,7 @@ type Dialog =
   | { kind: 'disable' }
   | { kind: 'rollback'; version: Schemas['ResourceVersion'] }
   | { kind: 'waive'; finding: Schemas['Finding'] }
+  | { kind: 'adopt-source' }
 
 export function Editor(props: {
   code: string
@@ -308,6 +310,21 @@ export function Editor(props: {
             onDiff={() => setTab('versions')}
           />
         )}
+        {tab === 'config' &&
+          role.value === 'admin' &&
+          r.kind === 'skill' &&
+          r.status === 'published' &&
+          r.origin === 'upload' &&
+          !r.has_draft && (
+            <button
+              type="button"
+              class="btn"
+              disabled={busy || dirty}
+              onClick={() => setDialog({ kind: 'adopt-source' })}
+            >
+              {t('resources.adopt.title')}
+            </button>
+          )}
         {tab === 'checks' && (
           <ChecksTab r={r} draft={d} onWaive={(finding) => setDialog({ kind: 'waive', finding })} />
         )}
@@ -354,6 +371,19 @@ export function Editor(props: {
               }),
             )
             await refresh()
+          }}
+          onStale={refresh}
+        />
+      )}
+      {dialog?.kind === 'adopt-source' && (
+        <AdoptSourceDialog
+          resource={r}
+          onClose={() => setDialog(null)}
+          onDone={(next) => {
+            setDialog(null)
+            res.set(next)
+            props.onChanged()
+            toast(t('resources.adopt.done'))
           }}
           onStale={refresh}
         />

@@ -40,6 +40,27 @@ Use an absolute path to `rgd` when the client has a different `PATH`. In another
 
 Use a new Agent session after installing. Pi's `PI_CODING_AGENT_DIR` and DeepSeek Harness's `DSH_HOME` move their respective directories. The preview shows the effective path.
 
+## Submit a local skill as a draft
+
+Sign in with `rgd login`, then choose the one unmanaged skill directory this MCP configuration may submit. Use the resource code as the directory name and include `SKILL.md`. Rigdepot generates personal, optional metadata when the directory has no `meta.yaml`. Review scope explicitly when you supply metadata.
+
+```sh
+rgd mcp skills --draft-source "/absolute/path/to/skill-code"
+```
+
+In Antumi, configure a stdio MCP entry for the desired Agent. Set the command to your `rgd` executable and the arguments to `["mcp", "skills", "--draft-source", "/absolute/path/to/skill-code"]`. If your device signed in with `--home`, put `["--home", "/absolute/path/to/rgd-data"]` before `mcp`.
+
+Call `rgd_skill_draft_preview` with an empty object. Review the destination, scope, file list and findings before approving the upload. Call `rgd_skill_draft_submit` with the approved `plan_id`. It uses your device identity, checks that the preview still matches, and returns the review URL for the new draft. The server reserves unused resource codes atomically. Owners or maintainers with the relevant permissions review the draft and publish in the console.
+
+## Send edits to a published skill
+
+For skills hosted as uploads in Rigdepot, start the MCP server with `rgd mcp skills --allow-draft-update`. Use the same command in any stdio MCP client, including Codex, Claude Code, Pi, DeepSeek Harness and Antumi. Select the adapter that installed the edited copy. The device identity needs permission to edit the skill.
+
+1. Call `rgd_skill_update_preview` with `code` and `tool`. Review the published base version, server, scope and added, changed or removed files.
+2. After approval, call `rgd_skill_update_submit` with the same `code`, `tool` and `plan_id`. Review the resulting draft in the console before publishing.
+
+Rigdepot preserves published metadata and checks the installed version and the current resource ETag in the same transaction as the draft write. A new release or an intervening draft change invalidates the preview. If a draft is already open, review it in the console before submitting another update. Preserve and reconcile local edits against the current release if your installation is behind. Git-managed skills use the patch workflow below. The CLI and server both need update support.
+
 ## Export changes
 
 Call `rgd_skill_export_patch` with the skill code and the adapter that installed it. Rigdepot compares the managed copy with the installed baseline and writes a private Git patch and `base.json` under `<RGD_HOME>/skill-patches/`. If an older installation has no saved baseline, its source must still reproduce the installed digest. Runtime caches and Rigdepot's own metadata are omitted.
@@ -52,3 +73,13 @@ git apply -p2 --directory="$SKILL_SOURCE_PATH" "$PATCH_FILE"
 ```
 
 Run your resource checks and use your team's normal review and release process. The MCP export ends at the local patch and its baseline metadata.
+
+## Adopt a Git source for an uploaded skill
+
+The administrator performing adoption must also be allowed to edit the skill. Choose the bound repository and confirm its contributor visibility before adding a personal skill to Git.
+
+1. Commit the exact published bundle under `skills/<code>/` relative to the source's configured directory. Include its published metadata and executable flags. Keep local changes for a follow-up change. Once the baseline reaches the import branch, record its full commit ID.
+2. Open the published upload in the resource editor. With no pending draft, choose **Adopt a Git source**, select the repository, and enter the reviewed commit. The server compares the fetched commit and the complete published bundle before binding the source. The existing version, ID, owner, visibility, and history stay in place. The adoption commit is recorded in the audit entry.
+3. Submit subsequent edits to the bound Git repository. The bound source imports changes as drafts. Review and publish each update in Rigdepot; then Agent installations can sync to the new version.
+
+Administrators can use `POST /api/v1/resources/{code}/adopt-source` with the resource `If-Match` and a body containing `source_id`, `source_etag`, and the full `commit`. Before adoption, a regular pull reports a same-code conflict and keeps the uploaded version available.

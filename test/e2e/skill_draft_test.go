@@ -42,7 +42,7 @@ func TestSkillDraftIntake(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		r := w.mustInput(exitOK, string(req)+"\n", "mcp", "skills", "--draft-source", source)
+		r := w.mustInput(exitOK, string(req)+"\n", "mcp", "skills", "--draft-source", source, "--allow-install", "--allow-draft-update")
 		var reply struct {
 			Result struct {
 				Structured map[string]any `json:"structuredContent"`
@@ -94,6 +94,24 @@ func TestSkillDraftIntake(t *testing.T) {
 	if draft["etag"] != res["etag"] || draft["digest"] != res["digest"] {
 		t.Fatalf("created draft does not match read-back: %v %v", res, draft)
 	}
+	got, issue := call("rgd_skill_draft_get", map[string]string{"code": "trial-skill"})
+	if issue != "" {
+		t.Fatalf("draft lookup: %s", issue)
+	}
+	currentResource, ok := got["resource"].(map[string]any)
+	if !ok || currentResource["status"] != "draft" || currentResource["scope"] != "me" {
+		t.Fatalf("unexpected resource: %v", got)
+	}
+	currentDraft, ok := got["draft"].(map[string]any)
+	if !ok || currentDraft["digest"] != res["digest"] || len(currentDraft["files"].([]any)) != 2 {
+		t.Fatalf("unexpected draft: %v", got)
+	}
+	if _, issue := call("rgd_skill_draft_get", map[string]string{"code": "../invalid"}); issue == "" {
+		t.Fatal("draft lookup accepted an invalid code")
+	}
+	if _, issue := call("rgd_skill_draft_get", map[string]string{"code": "missing-skill"}); issue == "" {
+		t.Fatal("draft lookup accepted a missing resource")
+	}
 	if status, _ := b.do(http.MethodGet, "/api/v1/catalog/trial-skill", "", nil); status != http.StatusNotFound {
 		t.Fatalf("draft unexpectedly published: %d", status)
 	}
@@ -110,5 +128,70 @@ func TestSkillDraftIntake(t *testing.T) {
 	}
 	if status, _ := b.do(http.MethodGet, draftPath, "", nil); status != http.StatusNotFound {
 		t.Fatalf("intake created another draft on an existing resource: %d", status)
+	}
+
+	w.must(exitOK, "enable", "trial-skill")
+	install := func(tool string) {
+		t.Helper()
+		plan, issue := call("rgd_skill_plan", map[string]string{"code": "trial-skill", "tool": tool})
+		if issue != "" {
+			t.Fatalf("install plan for %s: %s", tool, issue)
+		}
+		applied, issue := call("rgd_skill_apply", map[string]string{"code": "trial-skill", "tool": tool, "plan_id": plan["plan_id"].(string)})
+		if issue != "" || applied["applied"] != true {
+			t.Fatalf("install %s: %v %s", tool, applied, issue)
+		}
+	}
+	install("codex")
+	install("claude-code")
+	edit := func(dir, body string) {
+		t.Helper()
+		if err := os.WriteFile(w.path(dir+"/rgd-trial-skill/SKILL.md"), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	codexArgs := map[string]string{"code": "trial-skill", "tool": "codex"}
+	claudeArgs := map[string]string{"code": "trial-skill", "tool": "claude-code"}
+	edit(".agents/skills", original+"\nCodex edits.\n")
+	edit(".claude/skills", original+"\nClaude Code edits.\n")
+	if err := os.WriteFile(w.path(".agents/skills/rgd-trial-skill/.env"), []byte("DO_NOT_UPLOAD=local"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range []map[string]string{codexArgs, claudeArgs} {
+		out, issue := call("rgd_skill_update_preview", args)
+		if issue != "" || out["base_version"] != float64(1) || out["scope"] != "me" || len(out["changes"].([]any)) != 1 {
+			t.Fatalf("update preview: %v %s", out, issue)
+		}
+		args["plan_id"] = out["plan_id"].(string)
+	}
+	edit(".agents/skills", original+"\nChanged after approval.\n")
+	if _, issue := call("rgd_skill_update_submit", codexArgs); !strings.Contains(issue, "changed") {
+		t.Fatalf("accepted stale local preview: %q", issue)
+	}
+	edit(".agents/skills", original+"\nCodex edits.\n")
+	update, issue := call("rgd_skill_update_submit", codexArgs)
+	if issue != "" || update["base_version"] != float64(1) || update["status"] != "draft" {
+		t.Fatalf("submit update: %v %s", update, issue)
+	}
+	if _, issue := call("rgd_skill_update_submit", claudeArgs); !strings.Contains(issue, "already has a draft") {
+		t.Fatalf("another local copy overwrote the open draft: %q", issue)
+	}
+	b.get(draftPath, &draft)
+	if draft["digest"] != update["digest"] || len(draft["files"].([]any)) != 2 || draft["meta"].(map[string]any)["scope"] != "me" {
+		t.Fatalf("update draft read-back: %v", draft)
+	}
+	if status, content := b.do(http.MethodGet, draftPath+"/file?path=SKILL.md", "", nil); status != http.StatusOK || string(content) != original+"\nCodex edits.\n" {
+		t.Fatalf("draft skill contents: %d %s", status, content)
+	}
+	var published map[string]any
+	b.get("/api/v1/catalog/trial-skill", &published)
+	if published["version"] != float64(1) {
+		t.Fatalf("MCP advanced the live release: %v", published)
+	}
+	if status, out := b.do(http.MethodPost, "/api/v1/resources/trial-skill/publish", "{}", map[string]string{"If-Match": update["etag"].(string)}); status != http.StatusCreated {
+		t.Fatalf("publish reviewed update: %d %s", status, out)
+	}
+	if _, issue := call("rgd_skill_update_submit", claudeArgs); !strings.Contains(issue, "differs from the live release") {
+		t.Fatalf("accepted a v1 edit after v2 publication: %q", issue)
 	}
 }

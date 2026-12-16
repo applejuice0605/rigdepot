@@ -3884,6 +3884,27 @@ type UpdateResourceParams struct {
 	IfMatch IfMatch `json:"If-Match"`
 }
 
+// AdoptSkillSourceJSONBody defines body for AdoptSkillSource for application/json ContentType.
+type AdoptSkillSourceJSONBody struct {
+	Commit string `json:"commit"`
+
+	// SourceEtag The object's current ETag; send it in `If-Match` to change the object.
+	//
+	// Example: "r-unit-testing-17"
+	SourceEtag Etag `json:"source_etag"`
+
+	// SourceId An object's id, a UUIDv7.
+	//
+	// Example: 0193a4b2-6c1e-7a00-8000-000000000011
+	SourceId Id `json:"source_id"`
+}
+
+// AdoptSkillSourceParams defines parameters for AdoptSkillSource.
+type AdoptSkillSourceParams struct {
+	// IfMatch The managed resource ETag. Missing is `428`; stale is `412`.
+	IfMatch *Etag `json:"If-Match,omitempty"`
+}
+
 // DisableResourceParams defines parameters for DisableResource.
 type DisableResourceParams struct {
 	// IfMatch The ETag the change is based on. Missing is `428`; outdated is `412`.
@@ -3915,6 +3936,14 @@ type UploadDraftBundleParams struct {
 type GetDraftFileParams struct {
 	// Path The file's path inside the resource, with forward slashes.
 	Path FilePath `form:"path" json:"path"`
+}
+
+// UpdateSkillDraftParams defines parameters for UpdateSkillDraft.
+type UpdateSkillDraftParams struct {
+	BaseVersion int `form:"base_version" json:"base_version"`
+
+	// IfMatch The managed resource ETag from the preview. Missing is `428`; stale is `412`.
+	IfMatch *string `json:"If-Match,omitempty"`
 }
 
 // EnableResourceParams defines parameters for EnableResource.
@@ -4058,6 +4087,9 @@ type PutProductMemberJSONRequestBody = PutMemberRequest
 
 // UpdateResourceJSONRequestBody defines body for UpdateResource for application/json ContentType.
 type UpdateResourceJSONRequestBody = UpdateResourceRequest
+
+// AdoptSkillSourceJSONRequestBody defines body for AdoptSkillSource for application/json ContentType.
+type AdoptSkillSourceJSONRequestBody AdoptSkillSourceJSONBody
 
 // DisableResourceJSONRequestBody defines body for DisableResource for application/json ContentType.
 type DisableResourceJSONRequestBody = ReasonRequest
@@ -5066,6 +5098,34 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api/v1/resources/{code} (the `UpdateResource` operationId).
 	UpdateResource(ctx context.Context, code ResourceCode, params *UpdateResourceParams, body UpdateResourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AdoptSkillSourceWithBody Attach a published uploaded skill to a resource repository
+	//
+	// Requires platform source management and permission to edit the skill.
+	// The selected source's live Git head must match the full reviewed commit,
+	// and the skill at that head must match the published bundle byte for byte,
+	// including metadata and executable flags. A pending draft prevents
+	// adoption. The binding changes in place with an audit entry. Resource
+	// identity, owner, scope, version history and published content are retained.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/resources/{code}/adopt-source (the `AdoptSkillSource` operationId).
+	AdoptSkillSourceWithBody(ctx context.Context, code ResourceCode, params *AdoptSkillSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdoptSkillSource Attach a published uploaded skill to a resource repository
+	//
+	// Requires platform source management and permission to edit the skill.
+	// The selected source's live Git head must match the full reviewed commit,
+	// and the skill at that head must match the published bundle byte for byte,
+	// including metadata and executable flags. A pending draft prevents
+	// adoption. The binding changes in place with an audit entry. Resource
+	// identity, owner, scope, version history and published content are retained.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/resources/{code}/adopt-source (the `AdoptSkillSource` operationId).
+	AdoptSkillSource(ctx context.Context, code ResourceCode, params *AdoptSkillSourceParams, body AdoptSkillSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DisableResourceWithBody Take a resource out of everyone's computers
 	//
 	// Removed at each computer's next sync. Versions and history stay; `enable` brings it back.
@@ -5115,7 +5175,8 @@ type ClientInterface interface {
 	// one (`400 resource.personal_env_not_dev`).
 	//
 	// When the resource already has a draft, `If-Match` with its ETag is
-	// required. Saving runs the same checks as an import.
+	// required. When no draft exists, supplying a stale `If-Match` returns
+	// `412`. Saving runs the same checks as an import.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -5141,7 +5202,8 @@ type ClientInterface interface {
 	// one (`400 resource.personal_env_not_dev`).
 	//
 	// When the resource already has a draft, `If-Match` with its ETag is
-	// required. Saving runs the same checks as an import.
+	// required. When no draft exists, supplying a stale `If-Match` returns
+	// `412`. Saving runs the same checks as an import.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -5156,7 +5218,8 @@ type ClientInterface interface {
 	// read: `413`). Unpacking applies the same path-safety rules as an
 	// import (`400 bundle.unsafe_path`), then the same checks. `kind` is
 	// needed when the upload creates the resource. When the resource
-	// already has a draft, `If-Match` with its ETag is required.
+	// already has a draft, `If-Match` with its ETag is required; supplying
+	// a stale `If-Match` when no draft exists returns `412`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -5181,6 +5244,19 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/resources/{code}/draft/intake (the `CreateSkillDraft` operationId).
 	CreateSkillDraftWithBody(ctx context.Context, code ResourceCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSkillDraftWithBody Submit local edits as a draft of a published skill
+	//
+	// Applies to an uploaded skill with no pending draft. The installed
+	// published version and the resource ETag from the preview must both
+	// match in the transaction that creates the draft. A draft created or
+	// discarded after the preview invalidates the resource ETag. The archive
+	// contains the skill files; the server carries over published metadata.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /api/v1/resources/{code}/draft/update (the `UpdateSkillDraft` operationId).
+	UpdateSkillDraftWithBody(ctx context.Context, code ResourceCode, params *UpdateSkillDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// EnableResource Bring a disabled resource back
 	//
@@ -7457,6 +7533,54 @@ func (c *Client) UpdateResource(ctx context.Context, code ResourceCode, params *
 	return c.Client.Do(req)
 }
 
+// AdoptSkillSourceWithBody Attach a published uploaded skill to a resource repository
+//
+// Requires platform source management and permission to edit the skill.
+// The selected source's live Git head must match the full reviewed commit,
+// and the skill at that head must match the published bundle byte for byte,
+// including metadata and executable flags. A pending draft prevents
+// adoption. The binding changes in place with an audit entry. Resource
+// identity, owner, scope, version history and published content are retained.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/resources/{code}/adopt-source (the `AdoptSkillSource` operationId).
+func (c *Client) AdoptSkillSourceWithBody(ctx context.Context, code ResourceCode, params *AdoptSkillSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdoptSkillSourceRequestWithBody(c.Server, code, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AdoptSkillSource Attach a published uploaded skill to a resource repository
+//
+// Requires platform source management and permission to edit the skill.
+// The selected source's live Git head must match the full reviewed commit,
+// and the skill at that head must match the published bundle byte for byte,
+// including metadata and executable flags. A pending draft prevents
+// adoption. The binding changes in place with an audit entry. Resource
+// identity, owner, scope, version history and published content are retained.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/resources/{code}/adopt-source (the `AdoptSkillSource` operationId).
+func (c *Client) AdoptSkillSource(ctx context.Context, code ResourceCode, params *AdoptSkillSourceParams, body AdoptSkillSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdoptSkillSourceRequest(c.Server, code, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // DisableResourceWithBody Take a resource out of everyone's computers
 //
 // Removed at each computer's next sync. Versions and history stay; `enable` brings it back.
@@ -7546,7 +7670,8 @@ func (c *Client) GetDraft(ctx context.Context, code ResourceCode, reqEditors ...
 // one (`400 resource.personal_env_not_dev`).
 //
 // When the resource already has a draft, `If-Match` with its ETag is
-// required. Saving runs the same checks as an import.
+// required. When no draft exists, supplying a stale `If-Match` returns
+// `412`. Saving runs the same checks as an import.
 //
 // Takes any type of body and a specified content type.
 //
@@ -7582,7 +7707,8 @@ func (c *Client) PutDraftWithBody(ctx context.Context, code ResourceCode, params
 // one (`400 resource.personal_env_not_dev`).
 //
 // When the resource already has a draft, `If-Match` with its ETag is
-// required. Saving runs the same checks as an import.
+// required. When no draft exists, supplying a stale `If-Match` returns
+// `412`. Saving runs the same checks as an import.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -7607,7 +7733,8 @@ func (c *Client) PutDraft(ctx context.Context, code ResourceCode, params *PutDra
 // read: `413`). Unpacking applies the same path-safety rules as an
 // import (`400 bundle.unsafe_path`), then the same checks. `kind` is
 // needed when the upload creates the resource. When the resource
-// already has a draft, `If-Match` with its ETag is required.
+// already has a draft, `If-Match` with its ETag is required; supplying
+// a stale `If-Match` when no draft exists returns `412`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -7663,6 +7790,29 @@ func (c *Client) GetDraftFile(ctx context.Context, code ResourceCode, params *Ge
 // Corresponds with PUT /api/v1/resources/{code}/draft/intake (the `CreateSkillDraft` operationId).
 func (c *Client) CreateSkillDraftWithBody(ctx context.Context, code ResourceCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreateSkillDraftRequestWithBody(c.Server, code, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateSkillDraftWithBody Submit local edits as a draft of a published skill
+//
+// Applies to an uploaded skill with no pending draft. The installed
+// published version and the resource ETag from the preview must both
+// match in the transaction that creates the draft. A draft created or
+// discarded after the preview invalidates the resource ETag. The archive
+// contains the skill files; the server carries over published metadata.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /api/v1/resources/{code}/draft/update (the `UpdateSkillDraft` operationId).
+func (c *Client) UpdateSkillDraftWithBody(ctx context.Context, code ResourceCode, params *UpdateSkillDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSkillDraftRequestWithBody(c.Server, code, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -11864,6 +12014,68 @@ func NewUpdateResourceRequestWithBody(server string, code ResourceCode, params *
 	return req, nil
 }
 
+// NewAdoptSkillSourceRequest calls the generic AdoptSkillSource builder with application/json body
+func NewAdoptSkillSourceRequest(server string, code ResourceCode, params *AdoptSkillSourceParams, body AdoptSkillSourceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdoptSkillSourceRequestWithBody(server, code, params, "application/json", bodyReader)
+}
+
+// NewAdoptSkillSourceRequestWithBody constructs an http.Request for the AdoptSkillSource method, with any body, and a specified content type
+func NewAdoptSkillSourceRequestWithBody(server string, code ResourceCode, params *AdoptSkillSourceParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "code", code, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/resources/" + pathParam0 + "/adopt-source"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewDisableResourceRequest calls the generic DisableResource builder with application/json body
 func NewDisableResourceRequest(server string, code ResourceCode, params *DisableResourceParams, body DisableResourceJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -12268,6 +12480,80 @@ func NewCreateSkillDraftRequestWithBody(server string, code ResourceCode, conten
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewUpdateSkillDraftRequestWithBody constructs an http.Request for the UpdateSkillDraft method, with any body, and a specified content type
+func NewUpdateSkillDraftRequestWithBody(server string, code ResourceCode, params *UpdateSkillDraftParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "code", code, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/resources/" + pathParam0 + "/draft/update"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "base_version", params.BaseVersion, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IfMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-Match", *params.IfMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-Match", headerParam0)
+		}
+
+	}
 
 	return req, nil
 }
@@ -14606,6 +14892,34 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /api/v1/resources/{code} (the `UpdateResource` operationId).
 	UpdateResourceWithResponse(ctx context.Context, code ResourceCode, params *UpdateResourceParams, body UpdateResourceJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateResourceResponse, error)
 
+	// AdoptSkillSourceWithBodyWithResponse Attach a published uploaded skill to a resource repository
+	//
+	// Requires platform source management and permission to edit the skill.
+	// The selected source's live Git head must match the full reviewed commit,
+	// and the skill at that head must match the published bundle byte for byte,
+	// including metadata and executable flags. A pending draft prevents
+	// adoption. The binding changes in place with an audit entry. Resource
+	// identity, owner, scope, version history and published content are retained.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/resources/{code}/adopt-source (the `AdoptSkillSource` operationId).
+	AdoptSkillSourceWithBodyWithResponse(ctx context.Context, code ResourceCode, params *AdoptSkillSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdoptSkillSourceResponse, error)
+
+	// AdoptSkillSourceWithResponse Attach a published uploaded skill to a resource repository
+	//
+	// Requires platform source management and permission to edit the skill.
+	// The selected source's live Git head must match the full reviewed commit,
+	// and the skill at that head must match the published bundle byte for byte,
+	// including metadata and executable flags. A pending draft prevents
+	// adoption. The binding changes in place with an audit entry. Resource
+	// identity, owner, scope, version history and published content are retained.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/resources/{code}/adopt-source (the `AdoptSkillSource` operationId).
+	AdoptSkillSourceWithResponse(ctx context.Context, code ResourceCode, params *AdoptSkillSourceParams, body AdoptSkillSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*AdoptSkillSourceResponse, error)
+
 	// DisableResourceWithBodyWithResponse Take a resource out of everyone's computers
 	//
 	// Removed at each computer's next sync. Versions and history stay; `enable` brings it back.
@@ -14659,7 +14973,8 @@ type ClientWithResponsesInterface interface {
 	// one (`400 resource.personal_env_not_dev`).
 	//
 	// When the resource already has a draft, `If-Match` with its ETag is
-	// required. Saving runs the same checks as an import.
+	// required. When no draft exists, supplying a stale `If-Match` returns
+	// `412`. Saving runs the same checks as an import.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14685,7 +15000,8 @@ type ClientWithResponsesInterface interface {
 	// one (`400 resource.personal_env_not_dev`).
 	//
 	// When the resource already has a draft, `If-Match` with its ETag is
-	// required. Saving runs the same checks as an import.
+	// required. When no draft exists, supplying a stale `If-Match` returns
+	// `412`. Saving runs the same checks as an import.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14700,7 +15016,8 @@ type ClientWithResponsesInterface interface {
 	// read: `413`). Unpacking applies the same path-safety rules as an
 	// import (`400 bundle.unsafe_path`), then the same checks. `kind` is
 	// needed when the upload creates the resource. When the resource
-	// already has a draft, `If-Match` with its ETag is required.
+	// already has a draft, `If-Match` with its ETag is required; supplying
+	// a stale `If-Match` when no draft exists returns `412`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14729,6 +15046,19 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /api/v1/resources/{code}/draft/intake (the `CreateSkillDraft` operationId).
 	CreateSkillDraftWithBodyWithResponse(ctx context.Context, code ResourceCode, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSkillDraftResponse, error)
+
+	// UpdateSkillDraftWithBodyWithResponse Submit local edits as a draft of a published skill
+	//
+	// Applies to an uploaded skill with no pending draft. The installed
+	// published version and the resource ETag from the preview must both
+	// match in the transaction that creates the draft. A draft created or
+	// discarded after the preview invalidates the resource ETag. The archive
+	// contains the skill files; the server carries over published metadata.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /api/v1/resources/{code}/draft/update (the `UpdateSkillDraft` operationId).
+	UpdateSkillDraftWithBodyWithResponse(ctx context.Context, code ResourceCode, params *UpdateSkillDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSkillDraftResponse, error)
 
 	// EnableResourceWithResponse Bring a disabled resource back
 	//
@@ -18755,6 +19085,75 @@ func (r UpdateResourceResponse) ContentType() string {
 	return ""
 }
 
+// AdoptSkillSourceResponse200Headers the declared response headers of an HTTP 200 response for AdoptSkillSource
+type AdoptSkillSourceResponse200Headers struct {
+	ETag *string
+}
+
+type AdoptSkillSourceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ManagedResource
+	// ApplicationproblemJSON412 the response for an HTTP 412 `application/problem+json` response
+	ApplicationproblemJSON412 *PreconditionFailed
+	// ApplicationproblemJSON428 the response for an HTTP 428 `application/problem+json` response
+	ApplicationproblemJSON428 *PreconditionRequired
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *AdoptSkillSourceResponse200Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AdoptSkillSourceResponse) GetJSON200() *ManagedResource {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON412 returns the response for an HTTP 412 `application/problem+json` response
+func (r AdoptSkillSourceResponse) GetApplicationproblemJSON412() *PreconditionFailed {
+	return r.ApplicationproblemJSON412
+}
+
+// GetApplicationproblemJSON428 returns the response for an HTTP 428 `application/problem+json` response
+func (r AdoptSkillSourceResponse) GetApplicationproblemJSON428() *PreconditionRequired {
+	return r.ApplicationproblemJSON428
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r AdoptSkillSourceResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r AdoptSkillSourceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AdoptSkillSourceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdoptSkillSourceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AdoptSkillSourceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // DisableResourceResponse200Headers the declared response headers of an HTTP 200 response for DisableResource
 type DisableResourceResponse200Headers struct {
 	ETag *string
@@ -19259,6 +19658,75 @@ func (r CreateSkillDraftResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r CreateSkillDraftResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// UpdateSkillDraftResponse200Headers the declared response headers of an HTTP 200 response for UpdateSkillDraft
+type UpdateSkillDraftResponse200Headers struct {
+	ETag *string
+}
+
+type UpdateSkillDraftResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *Draft
+	// ApplicationproblemJSON412 the response for an HTTP 412 `application/problem+json` response
+	ApplicationproblemJSON412 *PreconditionFailed
+	// ApplicationproblemJSON428 the response for an HTTP 428 `application/problem+json` response
+	ApplicationproblemJSON428 *PreconditionRequired
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *UpdateSkillDraftResponse200Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateSkillDraftResponse) GetJSON200() *Draft {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON412 returns the response for an HTTP 412 `application/problem+json` response
+func (r UpdateSkillDraftResponse) GetApplicationproblemJSON412() *PreconditionFailed {
+	return r.ApplicationproblemJSON412
+}
+
+// GetApplicationproblemJSON428 returns the response for an HTTP 428 `application/problem+json` response
+func (r UpdateSkillDraftResponse) GetApplicationproblemJSON428() *PreconditionRequired {
+	return r.ApplicationproblemJSON428
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r UpdateSkillDraftResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateSkillDraftResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateSkillDraftResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateSkillDraftResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateSkillDraftResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -22473,6 +22941,46 @@ func (c *ClientWithResponses) UpdateResourceWithResponse(ctx context.Context, co
 	return ParseUpdateResourceResponse(rsp)
 }
 
+// AdoptSkillSourceWithBodyWithResponse Attach a published uploaded skill to a resource repository
+//
+// Requires platform source management and permission to edit the skill.
+// The selected source's live Git head must match the full reviewed commit,
+// and the skill at that head must match the published bundle byte for byte,
+// including metadata and executable flags. A pending draft prevents
+// adoption. The binding changes in place with an audit entry. Resource
+// identity, owner, scope, version history and published content are retained.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/resources/{code}/adopt-source (the `AdoptSkillSource` operationId).
+func (c *ClientWithResponses) AdoptSkillSourceWithBodyWithResponse(ctx context.Context, code ResourceCode, params *AdoptSkillSourceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdoptSkillSourceResponse, error) {
+	rsp, err := c.AdoptSkillSourceWithBody(ctx, code, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdoptSkillSourceResponse(rsp)
+}
+
+// AdoptSkillSourceWithResponse Attach a published uploaded skill to a resource repository
+//
+// Requires platform source management and permission to edit the skill.
+// The selected source's live Git head must match the full reviewed commit,
+// and the skill at that head must match the published bundle byte for byte,
+// including metadata and executable flags. A pending draft prevents
+// adoption. The binding changes in place with an audit entry. Resource
+// identity, owner, scope, version history and published content are retained.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/resources/{code}/adopt-source (the `AdoptSkillSource` operationId).
+func (c *ClientWithResponses) AdoptSkillSourceWithResponse(ctx context.Context, code ResourceCode, params *AdoptSkillSourceParams, body AdoptSkillSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*AdoptSkillSourceResponse, error) {
+	rsp, err := c.AdoptSkillSource(ctx, code, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdoptSkillSourceResponse(rsp)
+}
+
 // DisableResourceWithBodyWithResponse Take a resource out of everyone's computers
 //
 // Removed at each computer's next sync. Versions and history stay; `enable` brings it back.
@@ -22550,7 +23058,8 @@ func (c *ClientWithResponses) GetDraftWithResponse(ctx context.Context, code Res
 // one (`400 resource.personal_env_not_dev`).
 //
 // When the resource already has a draft, `If-Match` with its ETag is
-// required. Saving runs the same checks as an import.
+// required. When no draft exists, supplying a stale `If-Match` returns
+// `412`. Saving runs the same checks as an import.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -22582,7 +23091,8 @@ func (c *ClientWithResponses) PutDraftWithBodyWithResponse(ctx context.Context, 
 // one (`400 resource.personal_env_not_dev`).
 //
 // When the resource already has a draft, `If-Match` with its ETag is
-// required. Saving runs the same checks as an import.
+// required. When no draft exists, supplying a stale `If-Match` returns
+// `412`. Saving runs the same checks as an import.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -22603,7 +23113,8 @@ func (c *ClientWithResponses) PutDraftWithResponse(ctx context.Context, code Res
 // read: `413`). Unpacking applies the same path-safety rules as an
 // import (`400 bundle.unsafe_path`), then the same checks. `kind` is
 // needed when the upload creates the resource. When the resource
-// already has a draft, `If-Match` with its ETag is required.
+// already has a draft, `If-Match` with its ETag is required; supplying
+// a stale `If-Match` when no draft exists returns `412`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -22655,6 +23166,25 @@ func (c *ClientWithResponses) CreateSkillDraftWithBodyWithResponse(ctx context.C
 		return nil, err
 	}
 	return ParseCreateSkillDraftResponse(rsp)
+}
+
+// UpdateSkillDraftWithBodyWithResponse Submit local edits as a draft of a published skill
+//
+// Applies to an uploaded skill with no pending draft. The installed
+// published version and the resource ETag from the preview must both
+// match in the transaction that creates the draft. A draft created or
+// discarded after the preview invalidates the resource ETag. The archive
+// contains the skill files; the server carries over published metadata.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /api/v1/resources/{code}/draft/update (the `UpdateSkillDraft` operationId).
+func (c *ClientWithResponses) UpdateSkillDraftWithBodyWithResponse(ctx context.Context, code ResourceCode, params *UpdateSkillDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSkillDraftResponse, error) {
+	rsp, err := c.UpdateSkillDraftWithBody(ctx, code, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSkillDraftResponse(rsp)
 }
 
 // EnableResourceWithResponse Bring a disabled resource back
@@ -25949,6 +26479,66 @@ func ParseUpdateResourceResponse(rsp *http.Response) (*UpdateResourceResponse, e
 	return response, nil
 }
 
+// ParseAdoptSkillSourceResponse parses an HTTP response from a AdoptSkillSourceWithResponse call
+func ParseAdoptSkillSourceResponse(rsp *http.Response) (*AdoptSkillSourceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdoptSkillSourceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ManagedResource
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest PreconditionFailed
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 428:
+		var dest PreconditionRequired
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON428 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers AdoptSkillSourceResponse200Headers
+		if values := rsp.Header.Values("ETag"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "ETag", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ETag = &value
+		}
+		response.Headers200 = &headers
+	}
+
+	return response, nil
+}
+
 // ParseDisableResourceResponse parses an HTTP response from a DisableResourceWithResponse call
 func ParseDisableResourceResponse(rsp *http.Response) (*DisableResourceResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -26373,6 +26963,66 @@ func ParseCreateSkillDraftResponse(rsp *http.Response) (*CreateSkillDraftRespons
 			headers.ETag = &value
 		}
 		response.Headers201 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseUpdateSkillDraftResponse parses an HTTP response from a UpdateSkillDraftWithResponse call
+func ParseUpdateSkillDraftResponse(rsp *http.Response) (*UpdateSkillDraftResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateSkillDraftResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Draft
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest PreconditionFailed
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 428:
+		var dest PreconditionRequired
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON428 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers UpdateSkillDraftResponse200Headers
+		if values := rsp.Header.Values("ETag"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "ETag", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ETag = &value
+		}
+		response.Headers200 = &headers
 	}
 
 	return response, nil

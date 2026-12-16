@@ -142,7 +142,7 @@ func apiMounts(app *App) Mounts {
 		auditAPI:         &auditAPI{log: app.audit, hooks: &app.hooks},
 		modulesAPI:       &modulesAPI{settings: app.settings},
 		toolsAPI:         &toolsAPI{settings: app.settings, hooks: &app.hooks, adapters: app.adapters, version: app.version},
-		catalogAPI:       &catalogAPI{cat: app.catalog, hooks: &app.hooks, texts: texts, defaultLocale: app.cfg.DefaultLocale},
+		catalogAPI:       &catalogAPI{cat: app.catalog, hooks: &app.hooks, texts: texts, defaultLocale: app.cfg.DefaultLocale, newSourceFetcher: app.newSourceFetcher},
 		notificationsAPI: &notificationsAPI{access: app.access},
 		secretsAPI:       &secretsAPI{secrets: app.secrets, cat: app.catalog, publicKey: app.devices.DevicePublicKey},
 		sourcesAPI:       &sourcesAPI{cat: app.catalog},

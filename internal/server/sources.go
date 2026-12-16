@@ -28,13 +28,8 @@ const sourceSyncTimeout = 30 * time.Minute
 // says why.
 func (a *App) addSourceSync() error {
 	cat := a.catalog
-	opts := gitrepo.Options{
-		Git:        a.cfg.Git,
-		CacheDir:   filepath.Join(a.cfg.DataDir, "cache", "repos"),
-		AllowLocal: a.catalogOptions.AllowLocalSources,
-	}
 	run := func(ctx context.Context) error {
-		f, err := gitrepo.New(opts)
+		f, err := a.newSourceFetcher()
 		if err != nil {
 			return err
 		}
@@ -54,4 +49,12 @@ func (a *App) addSourceSync() error {
 		return nil
 	}})
 	return nil
+}
+
+func (a *App) newSourceFetcher() (catalog.Fetcher, error) {
+	return gitrepo.New(gitrepo.Options{
+		Git:        a.cfg.Git,
+		CacheDir:   filepath.Join(a.cfg.DataDir, "cache", "repos"),
+		AllowLocal: a.catalogOptions.AllowLocalSources,
+	})
 }

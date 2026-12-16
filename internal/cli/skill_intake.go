@@ -264,15 +264,23 @@ func (f intakeFS) ReadDir(dir string) ([]fs.DirEntry, error) {
 	}
 	var kept []fs.DirEntry
 	for _, e := range entries {
-		name := strings.ToLower(e.Name())
-		if strings.HasPrefix(name, ".") || strings.HasSuffix(name, ".pyc") || strings.HasSuffix(name, ".key") || strings.HasSuffix(name, ".p12") || strings.HasSuffix(name, ".pfx") {
-			continue
+		if !ignoreIntakeName(e.Name()) {
+			kept = append(kept, e)
 		}
-		switch name {
-		case "node_modules", "venv", "plans", "audit.jsonl", "__pycache__", "id_rsa", "id_ed25519":
-			continue
-		}
-		kept = append(kept, e)
 	}
 	return kept, nil
+}
+
+func ignoreIntakeName(name string) bool {
+	name = strings.ToLower(name)
+	if strings.HasPrefix(name, ".") || strings.HasSuffix(name, ".pyc") || strings.HasSuffix(name, ".key") ||
+		strings.HasSuffix(name, ".p12") || strings.HasSuffix(name, ".pfx") {
+		return true
+	}
+	switch name {
+	case "node_modules", "venv", "plans", "audit.jsonl", "__pycache__", "id_rsa", "id_ed25519":
+		return true
+	default:
+		return false
+	}
 }

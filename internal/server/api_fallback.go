@@ -336,6 +336,14 @@ func (notImplemented) CreateSkillDraft(context.Context, httpapi.CreateSkillDraft
 	return nil, httpapi.ErrNotImplemented
 }
 
+func (notImplemented) AdoptSkillSource(context.Context, httpapi.AdoptSkillSourceRequestObject) (httpapi.AdoptSkillSourceResponseObject, error) {
+	return nil, httpapi.ErrNotImplemented
+}
+
+func (notImplemented) UpdateSkillDraft(context.Context, httpapi.UpdateSkillDraftRequestObject) (httpapi.UpdateSkillDraftResponseObject, error) {
+	return nil, httpapi.ErrNotImplemented
+}
+
 func (notImplemented) UploadDraftBundle(context.Context, httpapi.UploadDraftBundleRequestObject) (httpapi.UploadDraftBundleResponseObject, error) {
 	return nil, httpapi.ErrNotImplemented
 }
