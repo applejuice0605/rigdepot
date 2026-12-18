@@ -21,6 +21,12 @@ const (
 	maxSingleSideDiffLines = 2000
 )
 
+// maxDraftDiffBytes bounds the unified diffs of all files in one draft comparison together. A
+// resource may hold 5 MiB, and a modified file's diff carries both of its sides, so per-file caps
+// alone still allow a response of many MiB. Files compared after the budget is spent, and the one
+// that would overflow it, come back without a unified diff, like files over the per-file caps.
+const maxDraftDiffBytes = 4 << 20
+
 // diffContext is the number of unchanged lines shown around a change.
 const diffContext = 3
 
