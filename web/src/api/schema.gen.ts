@@ -2719,7 +2719,7 @@ export interface components {
             path: string;
             /** @enum {string} */
             change: "added" | "removed" | "modified";
-            /** @description Unified diff for text files that were modified. */
+            /** @description Unified diff for added, removed, or modified text files when small enough to render. Empty for binary files, for added or removed files over 256 KiB or 2000 lines, for changes too large to compare, and for files after the response's 4 MiB total of unified diffs (in path order) is spent. */
             unified?: string;
         };
         CheckReport: {
