@@ -167,14 +167,14 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
-	if p == "" || p == "index.html" || p == "landing.html" || p == "landing-en.html" {
+	if p == "" || p == "index.html" {
 		h.serveIndex(w, r)
 		return
 	}
 	if f, ok := h.files[p]; ok {
 		h.securityHeaders(w.Header(), "")
 		cache := "no-cache"
-		if strings.HasPrefix(p, immutablePrefix) && !strings.HasPrefix(p, "assets/landing/") {
+		if strings.HasPrefix(p, immutablePrefix) {
 			cache = "public, max-age=31536000, immutable"
 		}
 		w.Header().Set("Cache-Control", cache)
@@ -198,17 +198,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // serveIndex fills in index.html for this request.
 func (h *handler) serveIndex(w http.ResponseWriter, r *http.Request) {
 	nonce := newNonce()
-	page := h.index
-	if r.URL.Path == "/login" || r.URL.Path == "/landing.html" || r.URL.Path == "/landing-en.html" {
-		name := "landing.html"
-		if r.URL.Path == "/landing-en.html" || strings.HasPrefix(r.URL.Query().Get("lang"), "en") {
-			name = "landing-en.html"
-		}
-		if landing, ok := h.files[name]; ok {
-			page = landing.data
-		}
-	}
-	body := h.render(page, nonce)
+	body := h.render(h.index, nonce)
 	h.securityHeaders(w.Header(), nonce)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")

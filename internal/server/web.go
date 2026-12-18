@@ -34,10 +34,10 @@ func (a *App) webMount() (http.Handler, error) {
 	return webui.New(opts)
 }
 
-// consoleHome sends a signed-out browser from the console documents to the
-// standalone login page once setup is complete. Public documents (login,
-// setup, invite, device) and files still go to the web handler. Signed-in
-// visits and an unfinished wizard still get the console shell.
+// consoleHome sends a signed-out browser from console documents to /login
+// once setup is complete. Public documents (login, setup, invite, device)
+// and static files still go to the web handler. Signed-in visits and an
+// unfinished wizard still get the console shell.
 func (a *App) consoleHome(web http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -67,7 +67,7 @@ func consoleKeepsDocument(p string) bool {
 	switch p {
 	case "/", "/index.html":
 		return false
-	case "/login", "/landing.html", "/landing-en.html", "/setup", "/apply", "/device":
+	case "/login", "/setup", "/apply", "/device":
 		return true
 	}
 	if p == "/invite" || strings.HasPrefix(p, "/invite/") {

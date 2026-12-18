@@ -32,7 +32,6 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    rollupOptions: { input: { console: 'index.html', landing: 'landing.html', landingEn: 'landing-en.html' } },
     emptyOutDir: true,
     // No inline script: the content security policy allows scripts from the
     // server and the one boot script carrying the per-request nonce.

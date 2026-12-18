@@ -38,20 +38,9 @@ function reloadIfRestored(event: PageTransitionEvent) {
   if (event.persisted) location.reload()
 }
 
-function bootLabel(): string {
-  const locale = document.documentElement.dataset.defaultLocale ?? document.documentElement.lang
-  return locale.startsWith('zh') ? '正在加载…' : 'Loading…'
-}
-
 /** signInPath is the sign-in page that comes back to the given console path afterwards. */
 export function signInPath(next: string): string {
   return next === '/' ? href('/login') : `${href('/login')}?next=${encodeURIComponent(next)}`
-}
-
-/** isSignInTarget is a full document URL of the standalone login page. */
-export function isSignInTarget(target: string): boolean {
-  const login = href('/login')
-  return target === login || target.startsWith(`${login}?`)
 }
 
 function Routes() {
@@ -77,22 +66,9 @@ function Routes() {
           ? href('/apply')
           : undefined
   useEffect(() => {
-    if (!target) return
-    // The login document is the landing page; a client-side route would paint
-    // the old console sign-in form first.
-    if (isSignInTarget(target)) {
-      location.replace(target)
-      return
-    }
-    route(target, true)
+    if (target) route(target, true)
   }, [target, route])
-  if (target) {
-    return (
-      <div class="center-page" role="status">
-        {bootLabel()}
-      </div>
-    )
-  }
+  if (target) return null
 
   if (publicPage) {
     document.title = `${t(publicPage.label)} · ${BRAND.name}`
@@ -151,13 +127,7 @@ export function App() {
     return () => removeEventListener('pageshow', reloadIfRestored)
   }, [])
 
-  if (state.state === 'loading') {
-    return (
-      <div class="center-page" role="status">
-        {bootLabel()}
-      </div>
-    )
-  }
+  if (state.state === 'loading') return null
   if (state.state === 'failed') return <Failed error={state.error} retry={start} />
   return (
     <LocationProvider>
