@@ -1162,7 +1162,7 @@
   "resources.create": "New resource",
   "resources.diff.context": "Changed lines and nearby context. Red − removes content; green + adds content.",
   "resources.diff.draft": "Draft · updated",
-  "resources.diff.limited": "The visual preview is limited. Expand the raw diff to inspect the complete comparison.",
+  "resources.diff.limited": "Only part of this diff is shown, here and in the raw diff: the first lines of a long file, with very long lines shortened. See the source file for the rest.",
   "resources.diff.original": "Published version · original",
   "resources.diff.raw": "Raw unified diff",
   "resources.diff.split": "Side by side",

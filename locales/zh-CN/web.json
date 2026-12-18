@@ -1162,7 +1162,7 @@
   "resources.create": "新建资源",
   "resources.diff.context": "显示改动行及相邻上下文。红色 − 表示删除，绿色 + 表示新增。",
   "resources.diff.draft": "草稿 · 修改内容",
-  "resources.diff.limited": "可视预览已截断，请展开原始差异查看完整对比。",
+  "resources.diff.limited": "内容太多，这里和原始差异都只显示了一部分：长文件只显示前面的行，过长的行也截短了。其余内容请看源文件。",
   "resources.diff.original": "已发布版本 · 原始内容",
   "resources.diff.raw": "查看原始差异",
   "resources.diff.split": "左右对照",

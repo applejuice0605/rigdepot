@@ -51,3 +51,22 @@ export function splitDiff(unified: string): DiffRow[] {
   flush()
   return rows
 }
+
+/**
+ * The first max content rows (rows with a line on either side), with the hunk headers and notes
+ * among them. Notes do not count, so a file of exactly max lines is shown in full.
+ */
+export function limitRows(rows: DiffRow[], max: number): { rows: DiffRow[]; limited: boolean } {
+  let content = 0
+  for (let index = 0; index < rows.length; index++) {
+    if (rows[index]?.note === undefined && ++content > max) {
+      return { rows: rows.slice(0, index), limited: true }
+    }
+  }
+  return { rows, limited: false }
+}
+
+/** Cuts a line longer than max characters, such as one of a minified file, and marks the cut. */
+export function clipLine(line: string, max: number): string {
+  return line.length > max ? `${line.slice(0, max)}…` : line
+}

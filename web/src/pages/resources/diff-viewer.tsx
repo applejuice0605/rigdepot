@@ -5,7 +5,13 @@ import { useState } from 'preact/hooks'
 import type { Schemas } from '../../api/client'
 import { t } from '../../i18n'
 import { Modal } from '../../ui/overlay'
-import { splitDiff, type DiffLine } from './diff'
+import { clipLine, limitRows, splitDiff, type DiffLine } from './diff'
+
+// What the viewer renders of one file: content rows side by side, lines of the unified and raw
+// views, and characters of one line (a minified file can be one huge line).
+const maxRows = 2000
+const maxRawLines = 4000
+const maxLineChars = 2000
 
 function Cells({ line }: { line?: DiffLine }) {
   const mark = line?.kind === 'removed' ? '−' : line?.kind === 'added' ? '+' : ''
@@ -14,18 +20,19 @@ function Cells({ line }: { line?: DiffLine }) {
       <td class={`rs-diff-number ${line?.kind ?? 'rs-diff-blank'}`}>{line?.number}</td>
       <td class={`rs-diff-mark ${line?.kind ?? 'rs-diff-blank'}`}>{mark}</td>
       <td class={`rs-diff-text ${line?.kind ?? 'rs-diff-blank'}`}>
-        <code>{line?.text ?? ''}</code>
+        <code>{clipLine(line?.text ?? '', maxLineChars)}</code>
       </td>
     </>
   )
 }
 
 function FileDiff({ file, split }: { file: Schemas['FileChange']; split: boolean }) {
-  const rows = splitDiff(file.unified ?? '')
-  const rawLines = (file.unified ?? '').split('\n')
-  const limited = rows.length > 2000 || rawLines.length > 4000
-  const shown = rows.slice(0, 2000)
-  const rawShown = rawLines.slice(0, 4000).join('\n')
+  const { rows: shown, limited: rowsLimited } = limitRows(splitDiff(file.unified ?? ''), maxRows)
+  const allRawLines = (file.unified ?? '').split('\n')
+  const rawLines = allRawLines.slice(0, maxRawLines).map((line) => clipLine(line, maxLineChars))
+  const limited =
+    rowsLimited || allRawLines.length > maxRawLines || allRawLines.some((line) => line.length > maxLineChars)
+  const rawShown = rawLines.join('\n')
   return (
     <section class="rs-diff-file">
       <h3 class="rs-diff-path">
@@ -79,7 +86,7 @@ function FileDiff({ file, split }: { file: Schemas['FileChange']; split: boolean
             </div>
           ) : (
             <div class="rs-diff-unified" tabIndex={0} aria-label={file.path}>
-              {rawLines.slice(0, 4000).map((line, index) => (
+              {rawLines.map((line, index) => (
                 <div
                   key={index}
                   class={
