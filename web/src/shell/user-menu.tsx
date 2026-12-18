@@ -14,7 +14,7 @@ export function UserMenu(props: { onClose: () => void }) {
   const signOut = async () => {
     await api.POST('/api/v1/auth/logout')
     me.value = null
-    location.assign(href('/login'))
+    location.replace(href('/login'))
   }
   return (
     <>
