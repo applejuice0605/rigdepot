@@ -13,7 +13,7 @@ import (
 	"github.com/code2rich/rigdepot/internal/cliout"
 )
 
-// The agent and the workflow of the example repository, synced into the three real tools: where
+// The agent and the workflow of the example repository, synced into the real tools: where
 // each lands, OpenCode's sub-agent mode, Codex's fallback to skills, and the agent's memory, which
 // survives an update and is kept, not lost, when the agent is uninstalled.
 func TestAgentsAndWorkflowsInTheRealTools(t *testing.T) {
@@ -25,7 +25,7 @@ func TestAgentsAndWorkflowsInTheRealTools(t *testing.T) {
 	const agent, workflow = "backend-developer", "change-to-merge"
 	w.must(cliout.ExitOK, "enable", agent, "--repo", w.repo)
 	w.must(cliout.ExitOK, "enable", workflow, "--repo", w.repo)
-	w.sync(cliout.ExitOK, "--yes-global")
+	w.sync(cliout.ExitOK, "--yes-global", "--tool", "claude-code", "--tool", "codex", "--tool", "opencode", "--tool", "pi", "--tool", "deepseek-harness")
 
 	name := brand.Prefix + agent
 	claudeHome := "~/.claude/skills/" + name
@@ -40,9 +40,17 @@ func TestAgentsAndWorkflowsInTheRealTools(t *testing.T) {
 		"~/.agents/skills/" + name + "/SKILL.md",
 		"~/.agents/skills/" + name + "/skills/api-development/SKILL.md",
 		"~/.agents/skills/" + brand.Prefix + workflow + "/SKILL.md",
+		"~/.pi/agent/skills/" + name + "/SKILL.md",
+		"~/.pi/agent/skills/" + brand.Prefix + workflow + "/SKILL.md",
 	} {
 		if !w.exists(p) {
 			t.Errorf("%s was not written", p)
+		}
+	}
+	// DeepSeek Harness also reads ~/.agents/skills, where Codex's copies already are.
+	for _, p := range []string{"~/.dsh/skills/" + name, "~/.dsh/skills/" + brand.Prefix + workflow} {
+		if w.exists(p) {
+			t.Errorf("%s: a second copy of what DeepSeek Harness already reads in ~/.agents/skills", p)
 		}
 	}
 	if text := w.read("~/.config/opencode/agents/" + name + ".md"); !strings.Contains(text, "\nmode: subagent\n") || !strings.Contains(text, "开发自测") {
@@ -66,7 +74,7 @@ func TestAgentsAndWorkflowsInTheRealTools(t *testing.T) {
 	w.repoWrite("agents/"+agent+"/AGENT.md", "# 后端工程师\n\n第二版：先写接口说明，再动手。\n")
 	w.repoWrite("agents/"+agent+"/memory/README.md", "a new seed nobody should see over their own notes\n")
 	w.commit()
-	w.sync(cliout.ExitOK, "--yes-global")
+	w.sync(cliout.ExitOK, "--yes-global", "--tool", "claude-code", "--tool", "codex", "--tool", "opencode", "--tool", "pi", "--tool", "deepseek-harness")
 	if text := w.read("~/.claude/agents/" + name + ".md"); !strings.Contains(text, "第二版") {
 		t.Errorf("the sub-agent was not updated:\n%s", text)
 	}
