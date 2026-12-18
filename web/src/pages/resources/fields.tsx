@@ -218,16 +218,19 @@ export function DeliveryFields(props: {
           {t('resources.edit.when')} <span class="faint">{t('resources.edit.when_note')}</span>
         </label>
         <div class="rs-when-field">
-          {/* Match the rendered text height at the current width, including a trailing newline. */}
+          {/* Match the rendered text height at the current width. */}
           <div class="field rs-when-mirror" aria-hidden="true">{`${v.when} `}</div>
           <textarea
             class="field"
             id="e-when"
-            rows={2}
+            rows={1}
             maxLength={200}
             value={v.when}
             placeholder={t('resources.edit.when_ph')}
-            onInput={(e) => set({ when: e.currentTarget.value })}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') e.preventDefault()
+            }}
+            onInput={(e) => set({ when: e.currentTarget.value.replace(/\s*\r?\n\s*/g, ' ') })}
           />
         </div>
       </div>
