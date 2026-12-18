@@ -22,4 +22,10 @@ describe('side by side diff', () => {
     expect(rows[5]?.left?.number).toBe(8)
     expect(rows[5]?.right?.number).toBe(10)
   })
+  it('keeps removed and added lines aligned when no-newline note appears between them', () => {
+    const rows = splitDiff('@@ -1 +1 @@\n-old\n\\ No newline at end of file\n+new\n')
+    expect(rows[1]?.left?.text).toBe('old')
+    expect(rows[1]?.right?.text).toBe('new')
+    expect(rows[2]?.note).toContain('No newline')
+  })
 })

@@ -11,12 +11,17 @@ export function splitDiff(unified: string): DiffRow[] {
   let right = 0
   let removed: DiffLine[] = []
   let added: DiffLine[] = []
+  let notes: string[] = []
   const flush = () => {
     for (let index = 0; index < Math.max(removed.length, added.length); index++) {
       rows.push({ left: removed[index], right: added[index] })
     }
+    for (const note of notes) {
+      rows.push({ note })
+    }
     removed = []
     added = []
+    notes = []
   }
   for (const line of unified.split('\n')) {
     const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line)
@@ -31,10 +36,16 @@ export function splitDiff(unified: string): DiffRow[] {
       added.push({ number: right++, text: line.slice(1), kind: 'added' })
     } else if (line.startsWith(' ')) {
       flush()
-      rows.push({ left: { number: left++, text: line.slice(1), kind: 'context' }, right: { number: right++, text: line.slice(1), kind: 'context' } })
+      rows.push({
+        left: { number: left++, text: line.slice(1), kind: 'context' },
+        right: { number: right++, text: line.slice(1), kind: 'context' },
+      })
     } else if (line.startsWith('\\')) {
-      flush()
-      rows.push({ note: line })
+      if (removed.length > 0 || added.length > 0) {
+        notes.push(line)
+      } else {
+        rows.push({ note: line })
+      }
     }
   }
   flush()

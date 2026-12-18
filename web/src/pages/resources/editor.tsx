@@ -788,19 +788,27 @@ function VersionsTab(props: {
   }
   const [diff, setDiff] = useState<Schemas['DraftDiff'] | 'loading' | null>(null)
   const [diffError, setDiffError] = useState<unknown>(null)
-  useEffect(() => setDiff(null), [props.draft?.etag])
+  const diffReq = useRef(0)
+  useEffect(() => {
+    diffReq.current += 1
+    setDiff(null)
+    setDiffError(null)
+  }, [r.code, props.draft?.etag])
 
   const showDiff = async () => {
     if (diff) {
+      diffReq.current += 1
       setDiff(null)
       return
     }
+    const req = ++diffReq.current
     setDiff('loading')
     setDiffError(null)
     const out = await api
       .GET('/api/v1/resources/{code}/draft/diff', { params: { path: { code: r.code } } })
       .then(unwrap)
       .catch((err: unknown) => err)
+    if (req !== diffReq.current) return
     if (out instanceof Error) {
       setDiff(null)
       setDiffError(out)

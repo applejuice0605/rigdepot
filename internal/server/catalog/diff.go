@@ -14,6 +14,13 @@ import (
 // those of the new one. Beyond it the change is reported without a unified diff.
 const maxDiffCells = 1 << 20
 
+// maxSingleSideDiffBytes and maxSingleSideDiffLines cap unified diffs for added or removed files
+// where one side is empty and maxDiffCells alone would allow the whole file through.
+const (
+	maxSingleSideDiffBytes = 256 << 10
+	maxSingleSideDiffLines = 2000
+)
+
 // diffContext is the number of unchanged lines shown around a change.
 const diffContext = 3
 
@@ -23,7 +30,17 @@ func unifiedDiff(a, b []byte) string {
 	if !isText(a) || !isText(b) {
 		return ""
 	}
+	if len(a) == 0 || len(b) == 0 {
+		if len(a) > maxSingleSideDiffBytes || len(b) > maxSingleSideDiffBytes {
+			return ""
+		}
+	}
 	x, y := splitLines(a), splitLines(b)
+	if len(a) == 0 || len(b) == 0 {
+		if len(x) > maxSingleSideDiffLines || len(y) > maxSingleSideDiffLines {
+			return ""
+		}
+	}
 	// Common prefix and suffix need no table.
 	pre := 0
 	for pre < len(x) && pre < len(y) && x[pre] == y[pre] {

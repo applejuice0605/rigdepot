@@ -2289,7 +2289,7 @@ type FileChange struct {
 	Change FileChangeChange `json:"change"`
 	Path   string           `json:"path"`
 
-	// Unified Unified diff for text files that were modified.
+	// Unified Unified diff for added, removed, or modified text files when small enough to render.
 	Unified *string `json:"unified,omitempty"`
 }
 

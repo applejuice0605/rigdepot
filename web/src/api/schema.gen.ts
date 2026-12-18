@@ -2719,7 +2719,7 @@ export interface components {
             path: string;
             /** @enum {string} */
             change: "added" | "removed" | "modified";
-            /** @description Unified diff for text files that were modified. */
+            /** @description Unified diff for added, removed, or modified text files when small enough to render. */
             unified?: string;
         };
         CheckReport: {

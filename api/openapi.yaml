@@ -4042,7 +4042,7 @@ components:
       properties:
         path: { type: string }
         change: { type: string, enum: [added, removed, modified] }
-        unified: { type: string, description: Unified diff for text files that were modified. }
+        unified: { type: string, description: "Unified diff for added, removed, or modified text files when small enough to render." }
     CheckReport:
       type: object
       required: [ruleset, blocking, advisory, findings]

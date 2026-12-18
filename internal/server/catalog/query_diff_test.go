@@ -42,3 +42,44 @@ func TestDraftDiffIncludesAddedAndRemovedText(t *testing.T) {
 		t.Fatalf("missing text comparison: %+v", changes)
 	}
 }
+
+func TestDraftDiffOmitsOversizedAddedAndRemovedUnified(t *testing.T) {
+	f := newSQLite(t)
+	ctx := context.Background()
+	big := strings.Repeat("line\n", 2500)
+	old := skill("unit-testing", "Original.\n", "")
+	old["skills/unit-testing/big-old.txt"] = big
+	f.importRepo(old, "c1")
+	draft, err := f.svc.Draft(ctx, f.as("admin"), "unit-testing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = f.svc.Publish(ctx, f.as("admin"), "unit-testing", draft.ETag(), ""); err != nil {
+		t.Fatal(err)
+	}
+	updated := skill("unit-testing", "Updated.\n", "")
+	updated["skills/unit-testing/big-new.txt"] = big
+	f.importRepo(updated, "c2")
+	_, changes, err := f.svc.DraftDiff(ctx, f.as("admin"), "unit-testing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	seenAdded, seenRemoved := false, false
+	for _, change := range changes {
+		switch change.Path {
+		case "big-new.txt":
+			seenAdded = true
+			if change.Change != "added" || change.Unified != "" {
+				t.Fatalf("expected oversized added file to omit unified diff, got %+v", change)
+			}
+		case "big-old.txt":
+			seenRemoved = true
+			if change.Change != "removed" || change.Unified != "" {
+				t.Fatalf("expected oversized removed file to omit unified diff, got %+v", change)
+			}
+		}
+	}
+	if !seenAdded || !seenRemoved {
+		t.Fatalf("missing oversized file changes: %+v", changes)
+	}
+}
