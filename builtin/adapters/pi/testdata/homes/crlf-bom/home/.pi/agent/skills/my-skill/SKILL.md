@@ -1,4 +1,4 @@
----
+﻿---
 name: my-skill
 description: CRLF user skill.
 ---
