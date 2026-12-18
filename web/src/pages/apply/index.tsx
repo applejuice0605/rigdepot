@@ -42,7 +42,7 @@ async function signOut() {
     await api.POST('/api/v1/auth/logout')
   } finally {
     me.value = null
-    location.assign(href('/login'))
+    location.replace(href('/login'))
   }
 }
 

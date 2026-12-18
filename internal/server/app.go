@@ -166,6 +166,8 @@ func (a *App) Handler() http.Handler {
 	web := a.mounts.Web
 	if web == nil {
 		web = http.HandlerFunc(notFound)
+	} else {
+		web = a.consoleHome(web)
 	}
 	inner.Handle("/", web)
 

@@ -162,7 +162,7 @@ func readFile(ctx context.Context, q dbx.Querier, address, path string) ([]byte,
 type FileChange struct {
 	Path    string
 	Change  string // added, removed, modified
-	Unified string // a unified diff, for text files that were modified
+	Unified string // a unified diff for text files
 }
 
 // DraftDiff returns, file by file, what the draft changes compared with the live version.
@@ -192,16 +192,30 @@ func (s *Service) DraftDiff(ctx context.Context, a access.Actor, code string) (b
 	paths := append(oldFiles.Paths(), newFiles.Paths()...)
 	slices.Sort(paths)
 	changes = []FileChange{}
+	budget := maxDraftDiffBytes
+	diff := func(a, b []byte) string {
+		if budget < 0 {
+			return ""
+		}
+		u := unifiedDiff(a, b)
+		if len(u) > budget {
+			// Spent: this file and every later one come back as stats only.
+			budget = -1
+			return ""
+		}
+		budget -= len(u)
+		return u
+	}
 	for _, p := range slices.Compact(paths) {
 		was, errOld := oldFiles.ReadFile(p)
 		now, errNew := newFiles.ReadFile(p)
 		switch {
 		case errOld != nil:
-			changes = append(changes, FileChange{Path: p, Change: "added"})
+			changes = append(changes, FileChange{Path: p, Change: "added", Unified: diff(nil, now)})
 		case errNew != nil:
-			changes = append(changes, FileChange{Path: p, Change: "removed"})
+			changes = append(changes, FileChange{Path: p, Change: "removed", Unified: diff(was, nil)})
 		case string(was) != string(now):
-			changes = append(changes, FileChange{Path: p, Change: "modified", Unified: unifiedDiff(was, now)})
+			changes = append(changes, FileChange{Path: p, Change: "modified", Unified: diff(was, now)})
 		}
 	}
 	return d.BaseVersion, changes, nil
