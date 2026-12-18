@@ -252,7 +252,6 @@
   "connect.s1.os": "Operating system",
   "connect.s1.os_unix": "macOS / Linux",
   "connect.s1.os_windows": "Windows",
-  "connect.s1.pkg": "brew install {{pkg}}    # Windows: scoop install {{pkg}}",
   "connect.s2": "Sign in",
   "connect.s2.desc": "The command line opens your browser; you check the code and confirm. No token to copy.",
   "connect.s3": "Preview, then sync",

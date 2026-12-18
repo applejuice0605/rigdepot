@@ -29,17 +29,17 @@ export function installCommand(downloads?: Schemas['CLIDownloadList'] | null): s
   return `curl -fsSL ${installScript(downloads)} -o install.sh && less install.sh && sh install.sh`
 }
 
-/** windowsInstallCommand runs the PowerShell installer on Windows. */
+/** windowsInstallCommand downloads the PowerShell installer, opens it for inspection, then runs it. */
 export function windowsInstallCommand(downloads?: Schemas['CLIDownloadList'] | null): string {
-  return `irm ${installPs1Script(downloads)} | iex`
+  return `irm ${installPs1Script(downloads)} -OutFile install.ps1; notepad install.ps1; .\\install.ps1`
 }
 
 /** detectOS picks the initial OS tab from the browser platform. */
 export function detectOS(): 'unix' | 'windows' {
-  if (typeof navigator !== 'undefined' && /win/i.test(navigator.platform || navigator.userAgent)) {
-    return 'windows'
-  }
-  return 'unix'
+  if (typeof navigator === 'undefined') return 'unix'
+  const uaData = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData
+  const platform = uaData?.platform || navigator.platform || navigator.userAgent
+  return /win/i.test(platform) ? 'windows' : 'unix'
 }
 
 /** quickInstall is the one-liner for the home page's guide: install, then sign in. */

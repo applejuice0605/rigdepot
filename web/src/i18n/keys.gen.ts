@@ -333,7 +333,6 @@ export type MessageKey =
   | "connect.s1.os"
   | "connect.s1.os_unix"
   | "connect.s1.os_windows"
-  | "connect.s1.pkg"
   | "connect.s2"
   | "connect.s2.desc"
   | "connect.s3"

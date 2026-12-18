@@ -234,7 +234,11 @@ export default function Resources() {
                     <td>
                       <ChecksBadge checks={r.checks} />
                     </td>
-                    <td class="dim num t12" style={{ whiteSpace: 'nowrap' }} title={fmtDateTime(r.updated_at)}>
+                    <td
+                      class="dim num t12"
+                      style={{ whiteSpace: 'nowrap' }}
+                      title={fmtDateTime(r.updated_at)}
+                    >
                       {fmtRelative(r.updated_at)}
                     </td>
                     <td>

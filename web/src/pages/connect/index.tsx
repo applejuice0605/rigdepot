@@ -20,12 +20,7 @@ import { Modal } from '../../ui/overlay'
 import { PageHeader } from '../../ui/page-header'
 import { toolName } from '../../ui/resource'
 import { AiTip, Cmd, SelfTip, StatLi } from '../../ui/say'
-import {
-  detectOS,
-  installCommand,
-  loginCommand,
-  windowsInstallCommand,
-} from './commands'
+import { detectOS, installCommand, loginCommand, windowsInstallCommand } from './commands'
 import { Terminal } from './terminal'
 import './connect.css'
 
@@ -103,12 +98,14 @@ export default function Connect() {
               {os === 'unix' ? (
                 <>
                   <Cmd text={installCommand(data.data?.downloads)} />
-                  <Cmd text={`brew install ${BRAND.cliLong}`} />
+                  <Cmd text={`brew install --cask code2rich/tap/${BRAND.cliLong}`} />
                 </>
               ) : (
                 <>
                   <Cmd text={windowsInstallCommand(data.data?.downloads)} />
-                  <Cmd text={`scoop install ${BRAND.cliLong}`} />
+                  <Cmd
+                    text={`scoop bucket add code2rich https://github.com/code2rich/scoop-bucket; scoop install code2rich/${BRAND.cliLong}`}
+                  />
                 </>
               )}
             </Step>

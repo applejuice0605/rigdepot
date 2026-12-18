@@ -45,8 +45,10 @@ export function Terminal(props: { name: string; version?: string; os?: 'unix' | 
   const version = props.version ?? '0.5.0'
   const win = props.os === 'windows'
   const prompt = win ? 'PS>' : '$'
-  const installCmd = win ? `scoop install ${BRAND.cliLong}` : `brew install ${BRAND.cliLong}`
-  const homePath = win ? `%USERPROFILE%\\${BRAND.home}` : HOME
+  const installCmd = win
+    ? `scoop install code2rich/${BRAND.cliLong}`
+    : `brew install --cask code2rich/tap/${BRAND.cliLong}`
+  const homePath = win ? `$env:USERPROFILE\\${BRAND.home.replace(/\//g, '\\')}` : HOME
   const tabs: [string, string][] = [
     [t('connect.term.t1'), installCmd],
     [t('connect.term.t2'), `${CLI} login`],

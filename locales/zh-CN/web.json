@@ -252,7 +252,6 @@
   "connect.s1.os": "选择操作系统",
   "connect.s1.os_unix": "macOS / Linux",
   "connect.s1.os_windows": "Windows",
-  "connect.s1.pkg": "brew install {{pkg}}    # Windows：scoop install {{pkg}}",
   "connect.s2": "登录",
   "connect.s2.desc": "命令行打开浏览器，你核对确认码并点一下。不用复制令牌。",
   "connect.s3": "预览，再同步",

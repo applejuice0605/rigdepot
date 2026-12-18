@@ -70,7 +70,7 @@ export function KindTag(props: { kind: string; version?: number }) {
 }
 
 const POLICY: Record<Schemas['Policy'], [MessageKey, MessageKey, string]> = {
-  required: ['res.policy.required', 'res.policy.required.what', 'warn'],
+  required: ['res.policy.required', 'res.policy.required.what', 'brand'],
   recommended: ['res.policy.recommended', 'res.policy.recommended.what', 'info'],
   optional: ['res.policy.optional', 'res.policy.optional.what', ''],
 }
