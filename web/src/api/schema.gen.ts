@@ -3830,7 +3830,7 @@ export interface operations {
                  * @example {
                  *       "username": "admin",
                  *       "display_name": "Local administrator",
-                 *       "password": "<placeholder: at least 12 characters>"
+                 *       "password": "<placeholder: at least 8 characters>"
                  *     }
                  */
                 "application/json": components["schemas"]["SetupAdminRequest"];
@@ -4061,7 +4061,7 @@ export interface operations {
                  * @example {
                  *       "username": "ncolleague",
                  *       "display_name": "New Colleague",
-                 *       "password": "<placeholder: at least 12 characters>"
+                 *       "password": "<placeholder: at least 8 characters>"
                  *     }
                  */
                 "application/json": components["schemas"]["AcceptInviteRequest"];
@@ -4168,7 +4168,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "current_password": "<placeholder: current password>",
-                 *       "new_password": "<placeholder: at least 12 characters>"
+                 *       "new_password": "<placeholder: at least 8 characters>"
                  *     }
                  */
                 "application/json": components["schemas"]["ChangePasswordRequest"];

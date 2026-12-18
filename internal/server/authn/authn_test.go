@@ -5,15 +5,11 @@ package authn_test
 
 import (
 	"context"
-	"encoding/base64"
 	"errors"
-	"fmt"
 	"strings"
 	"sync"
 	"testing"
 	"time"
-
-	"golang.org/x/crypto/argon2"
 
 	"github.com/code2rich/rigdepot/internal/logging"
 	"github.com/code2rich/rigdepot/internal/server/access"
@@ -199,9 +195,8 @@ func TestNoDefaultPassword(t *testing.T) {
 		{"", "password:required"},
 		{"1234567", "password:too_short"},
 		{"12345678", ""},
-		{strings.Repeat("x", 30), ""},
 		{strings.Repeat("密", 8), ""},
-		{strings.Repeat("密", 31), "password:too_long"},
+		{strings.Repeat("密", authn.MaxPasswordLength+1), "password:too_long"},
 		{"   Admin   x", ""}, // 12 characters, not only the name
 		{"ADMIN" + strings.Repeat(" ", 10), "password:same_as_username"},
 		{strings.Repeat("x", authn.MaxPasswordLength+1), "password:too_long"},
@@ -216,32 +211,6 @@ func TestNoDefaultPassword(t *testing.T) {
 		if got := fieldOf(err); got != c.want {
 			t.Errorf("first administrator with %q: %v, want %s", c.pw, err, c.want)
 		}
-	}
-}
-
-// Passwords created before the policy changed may be longer than the new
-// limit, including in UTF-8 bytes. They must still work for login and change.
-func TestLegacyLongPassword(t *testing.T) {
-	e := newEnv(t, nil)
-	ctx := context.Background()
-	old := strings.Repeat("🔑", 31)
-	salt := []byte("0123456789abcdef")
-	key := argon2.IDKey([]byte(old), salt, cheap.Time, cheap.Memory, cheap.Threads, 32)
-	hash := fmt.Sprintf("$argon2id$v=19$m=%d,t=%d,p=%d$%s$%s", cheap.Memory, cheap.Time, cheap.Threads,
-		base64.RawStdEncoding.EncodeToString(salt), base64.RawStdEncoding.EncodeToString(key))
-	if _, err := e.db.ExecContext(ctx, `UPDATE local_credentials SET password_hash = ? WHERE user_id = ?`, hash, e.admin.ID); err != nil {
-		t.Fatal(err)
-	}
-	in, err := e.svc.Login(ctx, "admin", old)
-	if err != nil {
-		t.Fatalf("legacy login: %v", err)
-	}
-	c, err := e.svc.Session(ctx, in.Token)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := e.svc.ChangePassword(ctx, c, old, "new-pass-123"); err != nil {
-		t.Fatalf("legacy password change: %v", err)
 	}
 }
 

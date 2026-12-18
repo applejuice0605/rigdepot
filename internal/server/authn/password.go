@@ -40,9 +40,7 @@ const (
 // maxLength; the HTTP layer does not enforce them, so this package does.
 const (
 	MinPasswordLength = 8
-	MaxPasswordLength = 30
-	// Existing credentials may have been created under the previous limit.
-	maxExistingPasswordLength = 256
+	MaxPasswordLength = 256
 )
 
 // hasher hashes passwords with at most a fixed number of hashes running at
