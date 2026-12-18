@@ -228,7 +228,9 @@ export function DeliveryFields(props: {
             value={v.when}
             placeholder={t('resources.edit.when_ph')}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') e.preventDefault()
+              // Enter that confirms an input method's candidate is not a line
+              // break; Safari reports it with keyCode 229 and isComposing false.
+              if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) e.preventDefault()
             }}
             onInput={(e) => set({ when: e.currentTarget.value.replace(/\s*\r?\n\s*/g, ' ') })}
           />
