@@ -13,6 +13,9 @@ verified:
   os: [darwin]
   at: "2026-12-06"
   how: >-
-    Used the installed Pi loader with an isolated agent directory and default discovery.
-    It found the published skill in skills/rgd-stlc-shared and resolved its resource base.
+    Verified on macOS arm64 with pi 1.5.2 (`pi --version` -> `1.5.2`) in an isolated temp home
+    using `PI_CODING_AGENT_DIR="$TMP/agent"` (the env var read by Pi's agent-dir resolver,
+    defaulting to `~/.pi/agent` when unset). Placed a skill at
+    `$PI_CODING_AGENT_DIR/skills/rgd-stlc-shared/SKILL.md` and ran Pi's skill loader against the
+    isolated agent directory; Pi discovered `rgd-stlc-shared` and resolved its resource base.
 skills: { dir: "{config}/skills", layout: dir }

@@ -222,6 +222,8 @@ One executable and one data directory. A small team should be able to deploy it 
 | Claude Code | Yes | Yes | As slash commands | As sub-agents | 2.1.330 |
 | Codex | Yes | Yes | As skills | As skills | 0.172.0 |
 | OpenCode | Yes | Yes | As slash commands | As sub-agents | 2.4.1 |
+| Pi | Yes | — | As skills | As skills | 1.5.2 |
+| DeepSeek Harness | Yes | — | As skills | As skills | 0.2.2-rc.5 |
 | Zcode, Kimi CLI, Gemini CLI | — | — | — | — | Planned (M2) |
 
 Where each tool keeps its configuration is verified against the real tool, not guessed from documentation, and every adapter records the version, system and date it was verified on. A tool without a verification record gets nothing written into it. What a tool cannot take natively is downgraded to a form it can (a workflow becomes a skill), and `rgd sync --plan` says so.

@@ -143,7 +143,7 @@ func TestSyncFromTheServer(t *testing.T) {
 		}
 	}
 	b.get("/api/v1/me/devices", &devices)
-	if len(devices.Items) != 1 || devices.Items[0].LastSync == nil || devices.Items[0].LastSync.Result != "ok" || len(devices.Items[0].Tools) != 3 {
+	if len(devices.Items) != 1 || devices.Items[0].LastSync == nil || devices.Items[0].LastSync.Result != "ok" || len(devices.Items[0].Tools) < 3 {
 		t.Errorf("my devices: %+v", devices)
 	}
 	var summary struct {

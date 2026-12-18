@@ -1,0 +1,7 @@
+op write-tree ~/.pi/agent/skills/rgd-contract-skill (skill/contract-skill@3): SKILL.md, scripts/check.sh*
+op write-tree ~/.pi/agent/skills/rgd-contract-agent (agent/contract-agent@1): SKILL.md, memory/README.md, skills/review/SKILL.md local memory, workspace
+op write-tree ~/.pi/agent/skills/rgd-contract-command (workflow/contract-command@1): SKILL.md
+core:
+  ! tree ~/.pi/agent/skills/rgd-contract-skill: name_taken
+  + tree ~/.pi/agent/skills/rgd-contract-agent
+  + tree ~/.pi/agent/skills/rgd-contract-command

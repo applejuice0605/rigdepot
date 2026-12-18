@@ -326,7 +326,7 @@ func (s *suite) runCase(r reporter, c fixtureCase) {
 
 	s.checkGolden(r, c, synced, res)
 	s.checkOthers(r, initial, synced, m)
-	if c.name == caseBroken {
+	if c.name == caseBroken && s.a.Profile().MCP != nil {
 		s.checkUnreadable(r, ex, first, res, changes)
 	}
 	if c.name == caseOccupied {

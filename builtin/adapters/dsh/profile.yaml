@@ -14,8 +14,12 @@ verified:
   os: [darwin]
   at: "2026-12-06"
   how: >-
-    Used the installed DeepSeek Harness filesystem provider with an isolated DSH home.
-    It discovered the published skill under skills/rgd-stlc-shared and read its body.
+    Verified on macOS arm64 with dsh 0.2.2-rc.5 (`dsh --version` -> `0.2.2-rc.5`) in an isolated
+    temp home using `DSH_HOME="$TMP/dsh"` and `DSH_AGENTS_HOME="$TMP/agents"` (defaulting to
+    `~/.dsh` and `~/.agents` respectively, as defined by DeepSeek Harness's filesystem skill
+    provider). Placed skills under `$DSH_HOME/skills/rgd-stlc-shared/SKILL.md` and
+    `$DSH_AGENTS_HOME/skills/...`; DeepSeek Harness discovered skills from both directories and
+    read `SKILL.md` contents.
 skills: { dir: "{config}/skills", layout: dir }
 alsoReads:
   - { kind: skill, dir: "{agents}/skills" }

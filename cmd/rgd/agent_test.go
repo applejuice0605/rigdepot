@@ -25,7 +25,7 @@ func TestAgentsAndWorkflowsInTheRealTools(t *testing.T) {
 	const agent, workflow = "backend-developer", "change-to-merge"
 	w.must(cliout.ExitOK, "enable", agent, "--repo", w.repo)
 	w.must(cliout.ExitOK, "enable", workflow, "--repo", w.repo)
-	w.sync(cliout.ExitOK, "--yes-global", "--tool", "claude-code", "--tool", "codex", "--tool", "opencode")
+	w.sync(cliout.ExitOK, "--yes-global")
 
 	name := brand.Prefix + agent
 	claudeHome := "~/.claude/skills/" + name
@@ -66,7 +66,7 @@ func TestAgentsAndWorkflowsInTheRealTools(t *testing.T) {
 	w.repoWrite("agents/"+agent+"/AGENT.md", "# 后端工程师\n\n第二版：先写接口说明，再动手。\n")
 	w.repoWrite("agents/"+agent+"/memory/README.md", "a new seed nobody should see over their own notes\n")
 	w.commit()
-	w.sync(cliout.ExitOK, "--yes-global", "--tool", "claude-code", "--tool", "codex", "--tool", "opencode")
+	w.sync(cliout.ExitOK, "--yes-global")
 	if text := w.read("~/.claude/agents/" + name + ".md"); !strings.Contains(text, "第二版") {
 		t.Errorf("the sub-agent was not updated:\n%s", text)
 	}

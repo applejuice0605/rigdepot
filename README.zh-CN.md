@@ -221,6 +221,8 @@ rgd status
 | Claude Code | 支持 | 支持 | 斜杠命令 | 子 Agent | 2.1.330 |
 | Codex | 支持 | 支持 | 降级为 Skill | 降级为 Skill | 0.172.0 |
 | OpenCode | 支持 | 支持 | 斜杠命令 | 子 Agent | 2.4.1 |
+| Pi | 支持 | — | 降级为 Skill | 降级为 Skill | 1.5.2 |
+| DeepSeek Harness | 支持 | — | 降级为 Skill | 降级为 Skill | 0.2.2-rc.5 |
 | Zcode、Kimi CLI、Gemini CLI | — | — | — | — | 计划中（M2） |
 
 每个工具的配置放在哪，以在真实工具上核对的结果为准，不照文档猜；每个适配器都记着核对时的版本、系统和日期。没有核对记录的工具，不往它里面写任何东西。工具不能原生接收的形态会降级成它能接收的（工作流变成 Skill），`rgd sync --plan` 会说出来。
