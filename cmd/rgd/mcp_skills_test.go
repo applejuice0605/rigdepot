@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/code2rich/rigdepot/internal/brand"
 	"github.com/code2rich/rigdepot/internal/cliout"
 	"github.com/code2rich/rigdepot/internal/testenv"
 )
@@ -90,7 +91,7 @@ func TestSkillMCPInstallAndPatch(t *testing.T) {
 	if !strings.Contains(string(patch), "+My local edit.") || !strings.Contains(string(patch), "+A new reference.") {
 		t.Fatalf("patch lacks edits: %s", patch)
 	}
-	for _, forbidden := range []string{"Later upstream edit.", "runtime cache", "private environment", ".rigdepot.json"} {
+	for _, forbidden := range []string{"Later upstream edit.", "runtime cache", "private environment", "." + brand.CLILong + ".json"} {
 		if strings.Contains(string(patch), forbidden) {
 			t.Fatalf("patch includes %q: %s", forbidden, patch)
 		}

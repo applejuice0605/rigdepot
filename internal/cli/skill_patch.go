@@ -19,6 +19,7 @@ import (
 
 	"github.com/code2rich/rigdepot/ext/adapter"
 	"github.com/code2rich/rigdepot/ext/resource"
+	"github.com/code2rich/rigdepot/internal/brand"
 	"github.com/code2rich/rigdepot/internal/bundle"
 	"github.com/code2rich/rigdepot/internal/executor"
 	"github.com/code2rich/rigdepot/internal/home"
@@ -162,7 +163,7 @@ func verifySkillMarker(root *os.Root, entry manifest.Entry) error {
 			}
 		}
 	}
-	return errors.New("the directory lacks the Rigdepot marker for this installed skill")
+	return fmt.Errorf("the directory lacks the %s marker for this installed skill", brand.Name)
 }
 
 type skillPatchFS struct {

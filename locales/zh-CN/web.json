@@ -1500,8 +1500,6 @@
   "shell.skip": "跳到正文",
   "shell.theme.to_dark": "切换到深色",
   "shell.theme.to_light": "切换到浅色",
-  "skills_mcp.antumi": "Antumi 技能库",
-  "skills_mcp.antumi_desc": "Antumi 可导入受认证的 Git 镜像。每台设备需要向管理员获取镜像读取凭证。",
   "skills_mcp.clients": "配置 Agent",
   "skills_mcp.clients_desc": "在 Agent 所在的电脑执行对应命令，连接后重启 Agent。如果 Agent 找不到 rgd，请使用 rgd 的绝对路径。",
   "skills_mcp.connect": "打开 CLI 接入指南",

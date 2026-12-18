@@ -22,6 +22,7 @@ import (
 
 	"github.com/code2rich/rigdepot/ext/resource"
 	"github.com/code2rich/rigdepot/internal/apiclient"
+	"github.com/code2rich/rigdepot/internal/brand"
 	"github.com/code2rich/rigdepot/internal/bundle"
 	"github.com/code2rich/rigdepot/internal/check"
 	"github.com/code2rich/rigdepot/internal/executor"
@@ -41,7 +42,7 @@ func openSkillIntake(dir string) (*skillIntake, error) {
 	}
 	code := filepath.Base(abs)
 	if !resource.ValidCode(code) {
-		return nil, errors.New("draft source directory name must be a valid Rigdepot resource code")
+		return nil, fmt.Errorf("draft source directory name must be a valid %s resource code", brand.Name)
 	}
 	root, err := os.OpenRoot(abs)
 	if err != nil {

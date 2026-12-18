@@ -1550,8 +1550,6 @@ export type MessageKey =
   | "shell.skip"
   | "shell.theme.to_dark"
   | "shell.theme.to_light"
-  | "skills_mcp.antumi"
-  | "skills_mcp.antumi_desc"
   | "skills_mcp.clients"
   | "skills_mcp.clients_desc"
   | "skills_mcp.connect"

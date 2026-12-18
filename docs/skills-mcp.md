@@ -1,6 +1,6 @@
 # Skills over MCP
 
-`rgd mcp skills` is a local stdio server for the Rigdepot catalog, native skill installation and patch export. It uses the same configured source and device identity as `rgd sync`. Each teammate runs their own copy of `rgd`. Antumi and other hosts can use the same stdio command, with native skill installation handled by the selected adapter.
+`rgd mcp skills` is a local stdio server for the Rigdepot catalog, native skill installation and patch export. It uses the same configured source and device identity as `rgd sync`. Each teammate runs their own copy of `rgd`, with native skill installation handled by the selected adapter.
 
 ## Connect
 
@@ -38,7 +38,7 @@ Use an absolute path to `rgd` when the client has a different `PATH`. In another
 | Pi | `pi` | `~/.pi/agent/skills/` |
 | DeepSeek Harness | `deepseek-harness` | `~/.dsh/skills/` |
 
-Use a new Agent session after installing. Pi's `PI_CODING_AGENT_DIR` and DeepSeek Harness's `DSH_HOME` move their respective directories. The preview shows the effective path. Antumi's native skill library can continue to import from a Git mirror when that workflow is needed.
+Use a new Agent session after installing. Pi's `PI_CODING_AGENT_DIR` and DeepSeek Harness's `DSH_HOME` move their respective directories. The preview shows the effective path.
 
 ## Export changes
 
@@ -51,4 +51,4 @@ git apply --check -p2 --directory="$SKILL_SOURCE_PATH" "$PATCH_FILE"
 git apply -p2 --directory="$SKILL_SOURCE_PATH" "$PATCH_FILE"
 ```
 
-Run your resource checks and use your existing merge request and release process. The MCP export ends at the local patch and its baseline metadata.
+Run your resource checks and use your team's normal review and release process. The MCP export ends at the local patch and its baseline metadata.

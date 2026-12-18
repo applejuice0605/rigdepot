@@ -1043,6 +1043,8 @@ const (
 	MCPShort = "mcp.short"
 	// MCPSkillsAllowInstall (cli.json): Expose the skill apply tool to this MCP client; enable only in a clien…
 	MCPSkillsAllowInstall = "mcp.skills.allow_install"
+	// MCPSkillsDraftSource (cli.json): Local skill directory allowed for creating its first server draft
+	MCPSkillsDraftSource = "mcp.skills.draft_source"
 	// MCPSkillsShort (cli.json): Serve the Rigdepot skill catalog, installation previews, and local pat…
 	MCPSkillsShort = "mcp.skills.short"
 	// MCPUnknown (cli.json): There is no MCP server {{resource}} on this computer.

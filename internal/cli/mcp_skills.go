@@ -16,6 +16,7 @@ import (
 
 	"github.com/code2rich/rigdepot/ext/resource"
 	"github.com/code2rich/rigdepot/internal/apiclient"
+	"github.com/code2rich/rigdepot/internal/brand"
 	"github.com/code2rich/rigdepot/internal/desired"
 	"github.com/code2rich/rigdepot/internal/i18n/msg"
 	"github.com/code2rich/rigdepot/internal/localconfig"
@@ -43,7 +44,7 @@ func newMCPSkillsCmd(a *app) *cobra.Command {
 			tools := s.tools(allowInstall)
 			if draftSource != "" {
 				if src.repo != "" {
-					return errors.New("--draft-source needs the authenticated Rigdepot server")
+					return fmt.Errorf("--draft-source needs the authenticated %s server", brand.Name)
 				}
 				source, err := openSkillIntake(draftSource)
 				if err != nil {
@@ -52,14 +53,14 @@ func newMCPSkillsCmd(a *app) *cobra.Command {
 				defer source.root.Close()
 				tools = append(tools, s.draftTools(source)...)
 			}
-			return mcprun.ServeLocal(cmd.Context(), "rigdepot-skills", tools, mcprun.Options{
+			return mcprun.ServeLocal(cmd.Context(), brand.CLILong+"-skills", tools, mcprun.Options{
 				Stdin: a.env.Stdin, Stdout: a.env.Stdout, Stderr: a.env.Stderr, Version: apiclient.Version(),
 			})
 		},
 	}
 	a.addSourceFlags(cmd, &src)
 	cmd.Flags().BoolVar(&allowInstall, "allow-install", false, a.p.T(msg.MCPSkillsAllowInstall))
-	cmd.Flags().StringVar(&draftSource, "draft-source", "", "local skill directory allowed for creating its first server draft")
+	cmd.Flags().StringVar(&draftSource, "draft-source", "", a.p.T(msg.MCPSkillsDraftSource))
 	return cmd
 }
 
@@ -77,7 +78,7 @@ type skillArgs struct {
 
 func (s skillMCP) tools(allowInstall bool) []mcprun.LocalTool {
 	list := mcprun.LocalTool{
-		Name: "rgd_skills_list", Description: "List skills visible in the configured Rigdepot source and their activation state.",
+		Name: "rgd_skills_list", Description: fmt.Sprintf("List skills visible in the configured %s source and their activation state.", brand.Name),
 		InputSchema: map[string]any{"type": "object", "additionalProperties": false}, ReadOnly: true, Call: s.list,
 	}
 	plan := skillTool("rgd_skill_plan", "Preview installing or updating one enabled skill in one supported local agent. The plan changes no agent files.",
@@ -97,7 +98,7 @@ func (s skillMCP) tools(allowInstall bool) []mcprun.LocalTool {
 func skillTool(name, description string, readOnly, apply bool, call func(context.Context, skillArgs) (any, error)) mcprun.LocalTool {
 	properties := map[string]any{
 		"code": map[string]any{"type": "string", "pattern": resource.CodePattern},
-		"tool": map[string]any{"type": "string", "description": "Rigdepot adapter ID, such as codex, claude-code or opencode."},
+		"tool": map[string]any{"type": "string", "description": fmt.Sprintf("%s adapter ID, such as codex, claude-code or opencode.", brand.Name)},
 	}
 	required := []string{"code", "tool"}
 	if apply {
@@ -236,11 +237,11 @@ func (s skillMCP) makePlan(ctx context.Context, in skillArgs) (*sync.Plan, *desi
 		return nil, nil, err
 	}
 	if rem != nil && rem.state.Cached {
-		return nil, nil, errors.New("the Rigdepot server is offline; a fresh release is required to plan an installation")
+		return nil, nil, fmt.Errorf("the %s server is offline; a fresh release is required to plan an installation", brand.Name)
 	}
 	r, ok := st.Lookup(in.Code)
 	if !ok || r.Ref.Kind != resource.KindSkill {
-		return nil, nil, fmt.Errorf("skill %q is unavailable or disabled; run rgd_skills_list and use rgd enable if appropriate", in.Code)
+		return nil, nil, fmt.Errorf("skill %q is unavailable or disabled; run rgd_skills_list and use %s enable if appropriate", in.Code, brand.CLI)
 	}
 	p, err := s.local.eng.PlanSkill(ctx, st, r, in.Tool, s.options(rem))
 	return p, st, err

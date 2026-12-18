@@ -1500,8 +1500,6 @@
   "shell.skip": "Skip to content",
   "shell.theme.to_dark": "Switch to the dark theme",
   "shell.theme.to_light": "Switch to the light theme",
-  "skills_mcp.antumi": "Antumi skill library",
-  "skills_mcp.antumi_desc": "Antumi can import the authenticated Git mirror. Each device needs mirror read credentials from its administrator.",
   "skills_mcp.clients": "Configure your Agent",
   "skills_mcp.clients_desc": "Run the command on the Agent’s computer. Restart the Agent after connecting. Use the full path to rgd if it is not on the Agent’s PATH.",
   "skills_mcp.connect": "Open the CLI connection guide",

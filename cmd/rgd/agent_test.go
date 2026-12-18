@@ -6,11 +6,9 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
-	"github.com/code2rich/rigdepot/ext/adapter"
 	"github.com/code2rich/rigdepot/internal/brand"
 	"github.com/code2rich/rigdepot/internal/cliout"
 )
@@ -20,9 +18,7 @@ import (
 // survives an update and is kept, not lost, when the agent is uninstalled.
 func TestAgentsAndWorkflowsInTheRealTools(t *testing.T) {
 	w := newWorld(t)
-	w.adapters = slices.DeleteFunc(adapter.All(), func(a adapter.Adapter) bool {
-		return a.ID() != "claude-code" && a.ID() != "codex" && a.ID() != "opencode"
-	})
+	w.realTools = true
 	for _, dir := range []string{"~/.claude", "~/.codex", "~/.config/opencode"} {
 		w.mkdir(dir) // the tools have been used here
 	}
