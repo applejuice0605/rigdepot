@@ -891,7 +891,8 @@ export interface paths {
          *     one (`400 resource.personal_env_not_dev`).
          *
          *     When the resource already has a draft, `If-Match` with its ETag is
-         *     required. Saving runs the same checks as an import.
+         *     required. When no draft exists, supplying a stale `If-Match` returns
+         *     `412`. Saving runs the same checks as an import.
          */
         put: operations["putDraft"];
         post?: never;
@@ -921,7 +922,8 @@ export interface paths {
          *     read: `413`). Unpacking applies the same path-safety rules as an
          *     import (`400 bundle.unsafe_path`), then the same checks. `kind` is
          *     needed when the upload creates the resource. When the resource
-         *     already has a draft, `If-Match` with its ETag is required.
+         *     already has a draft, `If-Match` with its ETag is required; supplying
+         *     a stale `If-Match` when no draft exists returns `412`.
          */
         put: operations["uploadDraftBundle"];
         post?: never;
