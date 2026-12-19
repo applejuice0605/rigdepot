@@ -14,12 +14,15 @@ verified:
   os: [darwin]
   at: "2026-12-06"
   how: >-
-    Verified on macOS arm64 with dsh 0.2.2-rc.5 (`dsh --version` -> `0.2.2-rc.5`) in an isolated
-    temp home using `DSH_HOME="$TMP/dsh"` and `DSH_AGENTS_HOME="$TMP/agents"` (defaulting to
-    `~/.dsh` and `~/.agents` respectively, as defined by DeepSeek Harness's filesystem skill
-    provider). Placed skills under `$DSH_HOME/skills/rgd-stlc-shared/SKILL.md` and
-    `$DSH_AGENTS_HOME/skills/...`; DeepSeek Harness discovered skills from both directories and
-    read `SKILL.md` contents.
+    Verified on macOS arm64 with @deepseek-ai/dsh 0.2.2-rc.5 (`dsh --version` printed
+    `0.2.2-rc.5`). In a temp dir `TMP=$(mktemp -d)`, created
+    `$TMP/dsh/skills/rgd-stlc-shared/SKILL.md` and `$TMP/agents/skills/shared/SKILL.md` and ran
+    the installed DeepSeek Harness filesystem skill provider with
+    `HOME="$TMP" DSH_HOME="$TMP/dsh" DSH_AGENTS_HOME="$TMP/agents"`. Per
+    `@deepseek-ai/dsh-sdk-minimal/README.md` (`DSH_HOME`, default `~/.dsh`) and the dsh
+    filesystem skill provider (`DSH_AGENTS_HOME`, default `~/.agents`, reading
+    `$DSH_AGENTS_HOME/skills`), the provider discovered both skills and read their `SKILL.md`
+    bodies.
 skills: { dir: "{config}/skills", layout: dir }
 alsoReads:
   - { kind: skill, dir: "{agents}/skills" }

@@ -13,9 +13,11 @@ verified:
   os: [darwin]
   at: "2026-12-06"
   how: >-
-    Verified on macOS arm64 with pi 1.5.2 (`pi --version` -> `1.5.2`) in an isolated temp home
-    using `PI_CODING_AGENT_DIR="$TMP/agent"` (the env var read by Pi's agent-dir resolver,
-    defaulting to `~/.pi/agent` when unset). Placed a skill at
-    `$PI_CODING_AGENT_DIR/skills/rgd-stlc-shared/SKILL.md` and ran Pi's skill loader against the
-    isolated agent directory; Pi discovered `rgd-stlc-shared` and resolved its resource base.
+    Verified on macOS arm64 with @mariozechner/pi-coding-agent 1.5.2 (`pi --version` printed
+    `1.5.2`). In a temp dir `TMP=$(mktemp -d)`, created
+    `$TMP/agent/skills/rgd-stlc-shared/SKILL.md` and ran the installed Pi skill loader with
+    `HOME="$TMP" PI_CODING_AGENT_DIR="$TMP/agent"`; the loader resolved agentDir to
+    `$TMP/agent` (default `~/.pi/agent` when `PI_CODING_AGENT_DIR` is unset, per
+    `@mariozechner/pi-coding-agent` 1.5.2 config/agent-dir resolution) and returned
+    `rgd-stlc-shared` with its resource base pointing to `$TMP/agent/skills/rgd-stlc-shared`.
 skills: { dir: "{config}/skills", layout: dir }
