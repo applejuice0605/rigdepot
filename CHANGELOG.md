@@ -6,6 +6,10 @@ One section per version, newest first. The text under a version's heading is tha
 
 ## Unreleased
 
+### What is in it
+
+- **Two more AI tools: Pi and DeepSeek Harness.** Both receive skills. DeepSeek Harness also reads `~/.agents/skills`, so a skill already there for Codex is not written a second time. Checked with Pi 1.5.2 and DeepSeek Harness 0.2.2-rc.5 on macOS.
+
 ### Needs attention
 
 - **`PUT /api/v1/resources/{code}/draft` and `PUT /api/v1/resources/{code}/draft/bundle` now reject stale `If-Match` headers when no draft exists.** Previously, `If-Match` was ignored if the resource had no pending draft (e.g., after publish or on initial creation); both endpoints now return `412 Precondition Failed` so clients do not overwrite a newly published state with a stale draft ETag.
