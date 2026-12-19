@@ -11,13 +11,14 @@ roots:
 verified:
   version: "1.5.2"
   os: [darwin]
-  at: "2026-12-06"
+  at: "2026-12-19"
   how: >-
-    Verified on macOS arm64 with @mariozechner/pi-coding-agent 1.5.2 (`pi --version` printed
-    `1.5.2`). In a temp dir `TMP=$(mktemp -d)`, created
-    `$TMP/agent/skills/rgd-stlc-shared/SKILL.md` and ran the installed Pi skill loader with
-    `HOME="$TMP" PI_CODING_AGENT_DIR="$TMP/agent"`; the loader resolved agentDir to
-    `$TMP/agent` (default `~/.pi/agent` when `PI_CODING_AGENT_DIR` is unset, per
-    `@mariozechner/pi-coding-agent` 1.5.2 config/agent-dir resolution) and returned
-    `rgd-stlc-shared` with its resource base pointing to `$TMP/agent/skills/rgd-stlc-shared`.
+    Verified on macOS arm64 with @earendil-works/pi-coding-agent 1.5.2 from npm (`pi --version`
+    printed `1.5.2`). In a temp dir T with `$T/agent/skills/rgd-probe/SKILL.md`, ran a Node script
+    with `HOME=$T PI_CODING_AGENT_DIR=$T/agent` that calls the package's exported `getAgentDir()`
+    and `loadSkills({ cwd, agentDir, skillPaths: [], includeDefaults: true })`: agentDir was
+    `$T/agent`, and the one skill returned was `rgd-probe` with baseDir
+    `$T/agent/skills/rgd-probe` and no diagnostics. Without the variable, agentDir was
+    `$T/.pi/agent` and the skill there was found. The variable is documented in
+    https://github.com/earendil-works/pi/blob/v1.5.2/packages/coding-agent/docs/environment-variables.md
 skills: { dir: "{config}/skills", layout: dir }
