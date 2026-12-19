@@ -29,7 +29,8 @@ func init() { register("mcp", newMCPSkillsCmd) }
 
 func newMCPSkillsCmd(a *app) *cobra.Command {
 	var src sourceFlags
-	var allowInstall bool
+	var allowInstall, allowDraftUpdate bool
+	var draftSource string
 	cmd := &cobra.Command{
 		Use:   "skills",
 		Short: a.p.T(msg.MCPSkillsShort),
@@ -41,6 +42,23 @@ func newMCPSkillsCmd(a *app) *cobra.Command {
 			}
 			s := skillMCP{app: a, local: l, src: src}
 			tools := s.tools(allowInstall)
+			if allowDraftUpdate {
+				if src.repo != "" {
+					return fmt.Errorf("--allow-draft-update needs the authenticated %s server", brand.Name)
+				}
+				tools = append(tools, s.updateTools()...)
+			}
+			if draftSource != "" {
+				if src.repo != "" {
+					return fmt.Errorf("--draft-source needs the authenticated %s server", brand.Name)
+				}
+				source, err := openSkillIntake(draftSource)
+				if err != nil {
+					return err
+				}
+				defer source.root.Close()
+				tools = append(tools, s.draftTools(source)...)
+			}
 			return mcprun.ServeLocal(cmd.Context(), brand.CLILong+"-skills", tools, mcprun.Options{
 				Stdin: a.env.Stdin, Stdout: a.env.Stdout, Stderr: a.env.Stderr, Version: apiclient.Version(),
 			})
@@ -48,6 +66,8 @@ func newMCPSkillsCmd(a *app) *cobra.Command {
 	}
 	a.addSourceFlags(cmd, &src)
 	cmd.Flags().BoolVar(&allowInstall, "allow-install", false, a.p.T(msg.MCPSkillsAllowInstall))
+	cmd.Flags().BoolVar(&allowDraftUpdate, "allow-draft-update", false, a.p.T(msg.MCPSkillsAllowDraftUpdate))
+	cmd.Flags().StringVar(&draftSource, "draft-source", "", a.p.T(msg.MCPSkillsDraftSource))
 	return cmd
 }
 
@@ -73,7 +93,7 @@ func (s skillMCP) tools(allowInstall bool) []mcprun.LocalTool {
 	export := skillTool("rgd_skill_export_patch",
 		"Save a private local Git patch for one managed skill against its verified installed baseline. The result contains paths and metadata; review the patch before sharing.",
 		false, false, s.export)
-	tools := []mcprun.LocalTool{list, plan, export}
+	tools := []mcprun.LocalTool{list, plan, export, s.getDraftTool()}
 	if allowInstall {
 		tools = append(tools, skillTool("rgd_skill_apply",
 			"Apply the exact previously previewed plan after the user approves it. Preserves local edits and only installs the requested skill.",
