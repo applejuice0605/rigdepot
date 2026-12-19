@@ -14,9 +14,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
-	"time"
 
 	"github.com/code2rich/rigdepot/ext/adapter"
 	"github.com/code2rich/rigdepot/ext/resource"
@@ -28,10 +26,9 @@ import (
 	"github.com/code2rich/rigdepot/internal/manifest"
 )
 
-const (
-	skillBases          = home.CacheDir + "/skill-bases"
-	maxSkillBaseEntries = 64
-)
+// skillBases holds one file per installed skill and tool. A sync removes the files no manifest
+// entry refers to any more, so the cache is bounded by what is installed.
+const skillBases = home.CacheDir + "/skill-bases"
 
 // PlanSkill plans a single native skill tree. Unrelated resources, obsolete paths and global
 // configuration are outside the plan.
@@ -135,45 +132,29 @@ func (e *Engine) rememberSkillBase(p *Plan, it Item) {
 	}
 	dir, err := e.data.EnsureSub(skillBases)
 	if err == nil {
-		if home.WriteFileAtomic(filepath.Join(dir, name), raw, home.FilePerm) == nil {
-			pruneSkillBases(dir, maxSkillBaseEntries)
-		}
+		_ = home.WriteFileAtomic(filepath.Join(dir, name), raw, home.FilePerm)
 	}
 }
 
-func pruneSkillBases(dir string, maxEntries int) {
-	if maxEntries <= 0 {
-		return
-	}
-	entries, err := os.ReadDir(dir)
+// pruneSkillBases removes the baselines no manifest entry refers to: those of earlier versions and
+// of skills that are no longer installed. ReadSkillBase finds a baseline by its entry only, so
+// nothing can ask for them. A fixed number of entries would not do: with more skills installed
+// than that, every sync would evict baselines in use and write them again.
+func pruneSkillBases(data home.Dir, m *manifest.Manifest) {
+	dir := data.Join(skillBases)
+	files, err := os.ReadDir(dir)
 	if err != nil {
 		return
 	}
-	type item struct {
-		name string
-		mod  time.Time
-	}
-	var items []item
-	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
-			continue
+	used := make(map[string]bool, len(m.Entries))
+	for _, en := range m.Entries {
+		if en.Op == manifest.OpTree {
+			used[skillBaseName(en.Tool, resource.Ref{Code: en.Resource, Version: en.Version}, en.Digest)] = true
 		}
-		info, err := e.Info()
-		if err != nil {
-			continue
-		}
-		items = append(items, item{name: e.Name(), mod: info.ModTime()})
 	}
-	if len(items) <= maxEntries {
-		return
-	}
-	sort.Slice(items, func(i, j int) bool {
-		if !items[i].mod.Equal(items[j].mod) {
-			return items[i].mod.After(items[j].mod)
+	for _, f := range files {
+		if !f.IsDir() && strings.HasSuffix(f.Name(), ".json") && !used[f.Name()] {
+			_ = os.Remove(filepath.Join(dir, f.Name()))
 		}
-		return items[i].name > items[j].name
-	})
-	for _, old := range items[maxEntries:] {
-		_ = os.Remove(filepath.Join(dir, old.name))
 	}
 }
