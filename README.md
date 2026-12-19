@@ -251,6 +251,7 @@ go run ./tools/dev check    # every check: format, static analysis, tests, six c
 - No agreement to sign. Commit with `git commit -s` to add a `Signed-off-by` line, which says you agree to the [Developer Certificate of Origin](DCO).
 - Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 - Found a vulnerability? Please report it privately, as described in [SECURITY.md](SECURITY.md).
+- Everyone who has contributed is listed in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Community
 

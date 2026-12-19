@@ -19,9 +19,27 @@ export function installScript(downloads?: Schemas['CLIDownloadList'] | null): st
   return downloads?.install_sh ?? serverAddress() + '/install.sh'
 }
 
+/** installPs1Script is where the installer for Windows PowerShell is. */
+export function installPs1Script(downloads?: Schemas['CLIDownloadList'] | null): string {
+  return downloads?.install_ps1 ?? serverAddress() + '/install.ps1'
+}
+
 /** installCommand downloads the installer, shows it, then runs it: look before running. */
 export function installCommand(downloads?: Schemas['CLIDownloadList'] | null): string {
   return `curl -fsSL ${installScript(downloads)} -o install.sh && less install.sh && sh install.sh`
+}
+
+/** windowsInstallCommand downloads the PowerShell installer, opens it for inspection, then runs it. */
+export function windowsInstallCommand(downloads?: Schemas['CLIDownloadList'] | null): string {
+  return `irm ${installPs1Script(downloads)} -OutFile install.ps1; notepad install.ps1; .\\install.ps1`
+}
+
+/** detectOS picks the initial OS tab from the browser platform. */
+export function detectOS(): 'unix' | 'windows' {
+  if (typeof navigator === 'undefined') return 'unix'
+  const uaData = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData
+  const platform = uaData?.platform || navigator.platform || navigator.userAgent
+  return /win/i.test(platform) ? 'windows' : 'unix'
 }
 
 /** quickInstall is the one-liner for the home page's guide: install, then sign in. */

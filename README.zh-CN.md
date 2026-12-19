@@ -250,6 +250,7 @@ go run ./tools/dev check    # 全部检查：格式、静态检查、测试、�
 - 不需要签任何协议。提交时用 `git commit -s` 带上 `Signed-off-by`，表示你同意[开发者原创声明（DCO）](DCO)。
 - 参与的每个人都应遵守[行为准则](CODE_OF_CONDUCT.zh-CN.md)。
 - 发现了漏洞？请按 [SECURITY.zh-CN.md](SECURITY.zh-CN.md) 私下报告。
+- 做过贡献的每个人都列在 [CONTRIBUTORS.md](CONTRIBUTORS.md) 里。
 
 ## 社区
 

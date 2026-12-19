@@ -20,15 +20,22 @@ import { Empty } from './ui/empty'
 type Boot = { state: 'loading' } | { state: 'ready' } | { state: 'failed'; error: unknown }
 
 async function boot(): Promise<void> {
-  await setLocale(chooseLocale())
-  meta.value = unwrap(await api.GET('/api/v1/meta'))
-  const res = await api.GET('/api/v1/me')
+  const localeReady = setLocale(chooseLocale())
+  const metaReq = api.GET('/api/v1/meta')
+  const meReq = api.GET('/api/v1/me')
+  await localeReady
+  meta.value = unwrap(await metaReq)
+  const res = await meReq
   if (res.response.status === 401) {
     me.value = null
   } else {
     me.value = unwrap(res)
     await setLocale(chooseLocale(me.value.locale))
   }
+}
+
+function reloadIfRestored(event: PageTransitionEvent) {
+  if (event.persisted) location.reload()
 }
 
 /** signInPath is the sign-in page that comes back to the given console path afterwards. */
@@ -54,7 +61,7 @@ function Routes() {
     meta.value && !meta.value.setup_complete && here !== '/setup' && here !== '/login'
       ? href('/setup')
       : !isPublic && !me.value
-        ? signInPath(here)
+        ? signInPath(here + window.location.search)
         : !isPublic && me.value?.status === 'pending'
           ? href('/apply')
           : undefined
@@ -115,6 +122,10 @@ export function App() {
     )
   }
   useEffect(start, [])
+  useEffect(() => {
+    addEventListener('pageshow', reloadIfRestored)
+    return () => removeEventListener('pageshow', reloadIfRestored)
+  }, [])
 
   if (state.state === 'loading') return null
   if (state.state === 'failed') return <Failed error={state.error} retry={start} />
