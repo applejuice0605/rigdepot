@@ -105,11 +105,11 @@ func (s *Service) saveDraft(ctx context.Context, a access.Actor, in draftInput) 
 			if err != nil {
 				return err
 			}
-			if in.checkIfMatch && has {
+			if in.checkIfMatch {
 				switch {
-				case in.ifMatch == nil:
+				case has && in.ifMatch == nil:
 					return ErrPreconditionRequired
-				case *in.ifMatch != d.ETag():
+				case in.ifMatch != nil && (!has || *in.ifMatch != d.ETag()):
 					return ErrPreconditionFailed
 				}
 			}
@@ -138,6 +138,9 @@ func (s *Service) saveDraft(ctx context.Context, a access.Actor, in draftInput) 
 			}
 			earlier = append(d.Checks.Findings, live.Checks.Findings...)
 		} else {
+			if in.ifMatch != nil {
+				return ErrPreconditionFailed
+			}
 			row, err = s.createRow(o, c, in, productIDs, now)
 			if err != nil {
 				return err
