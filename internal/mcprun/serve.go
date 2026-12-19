@@ -44,6 +44,8 @@ type proxy struct {
 	// server none of whose tools is given → its server, which is not started.
 	hidden  map[string]error
 	guarded map[string]Server
+	local   []LocalTool
+	name    string
 
 	mu       sync.Mutex
 	inflight map[string]context.CancelFunc // by request id
@@ -63,9 +65,27 @@ type routed struct {
 // session, all at once; one that cannot start (a missing secret above all) offers stand-in
 // tools that answer with why. Serve returns when the tool closes its input.
 func Serve(ctx context.Context, servers []Server, o Options) error {
+	return serve(ctx, servers, nil, brand.MCPEntry, o)
+}
+
+// LocalTool is a first-party MCP tool implemented by the caller.
+type LocalTool struct {
+	Name, Description string
+	InputSchema       map[string]any
+	ReadOnly          bool
+	Call              func(context.Context, json.RawMessage) (any, error)
+}
+
+// ServeLocal offers only the given tools, using the same stdio transport as the proxy.
+func ServeLocal(ctx context.Context, name string, tools []LocalTool, o Options) error {
+	return serve(ctx, nil, tools, name, o)
+}
+
+func serve(ctx context.Context, servers []Server, tools []LocalTool, name string, o Options) error {
 	o = o.shared()
 	p := &proxy{o: o, out: &lineWriter{w: o.Stdout}, ready: make(chan struct{}), route: map[string]routed{},
-		hidden: map[string]error{}, guarded: map[string]Server{}, inflight: map[string]context.CancelFunc{}}
+		hidden: map[string]error{}, guarded: map[string]Server{}, inflight: map[string]context.CancelFunc{},
+		local: tools, name: name}
 	for _, s := range servers {
 		switch {
 		case s.OnDemand:
@@ -117,7 +137,7 @@ func (p *proxy) handle(ctx context.Context, line []byte) {
 	switch m.Method {
 	case "initialize":
 		p.startAll(ctx)
-		p.out.write(response(m.ID, initializeResult(m.Params, brand.MCPEntry, p.o.Version, "")))
+		p.out.write(response(m.ID, initializeResult(m.Params, p.name, p.o.Version, "")))
 	case "ping":
 		p.out.write(response(m.ID, struct{}{}))
 	case "tools/list", "tools/call":
@@ -259,6 +279,12 @@ func (p *proxy) names() {
 
 func (p *proxy) tools() []map[string]any {
 	out := []map[string]any{}
+	for _, t := range p.local {
+		out = append(out, map[string]any{
+			"name": t.Name, "description": t.Description, "inputSchema": t.InputSchema,
+			"annotations": map[string]bool{"readOnlyHint": t.ReadOnly, "destructiveHint": false, "openWorldHint": true},
+		})
+	}
 	for _, u := range p.ups {
 		out = append(out, u.tools...)
 	}
@@ -273,6 +299,20 @@ func (p *proxy) call(ctx context.Context, m message) []byte {
 	}
 	var name string
 	json.Unmarshal(params["name"], &name)
+	for _, t := range p.local {
+		if t.Name != name {
+			continue
+		}
+		value, err := t.Call(ctx, orEmpty(params["arguments"]))
+		if err != nil {
+			return response(m.ID, toolError(err.Error()))
+		}
+		data, err := json.Marshal(value)
+		if err != nil {
+			return errorResponse(m.ID, codeInternal, "could not encode tool result")
+		}
+		return response(m.ID, map[string]any{"content": []map[string]string{{"type": "text", "text": string(data)}}, "structuredContent": value})
+	}
 	r, ok := p.route[name]
 	switch {
 	case !ok && p.refused(name) != nil:
