@@ -6,6 +6,11 @@ One section per version, newest first. The text under a version's heading is tha
 
 ## Unreleased
 
+### What is in it
+
+- **`rgd mcp skills`: a local MCP server for skills.** An AI tool can list the skills a person can use, preview the installation of one skill, and export local edits of an installed skill as a Git patch. Nothing leaves the computer. Installing needs `--allow-install`, and applies only the plan that was previewed.
+- **Skills MCP: submit drafts, and hand a skill over to Git.** With `--draft-source <dir>` (repeatable), an AI tool can preview a local skill and submit it as a draft; with `--allow-draft-update` also local edits of a published skill. Only the named directories are read, a preview lasts 10 minutes and covers exactly the files it lists, and nothing is published without a person. Administrators can bind an uploaded skill to a resource repository that holds the identical content. The console has a page with the setup steps.
+
 ### Needs attention
 
 - **`PUT /api/v1/resources/{code}/draft` and `PUT /api/v1/resources/{code}/draft/bundle` now reject stale `If-Match` headers when no draft exists.** Previously, `If-Match` was ignored if the resource had no pending draft (e.g., after publish or on initial creation); both endpoints now return `412 Precondition Failed` so clients do not overwrite a newly published state with a stale draft ETag.

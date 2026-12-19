@@ -6,10 +6,12 @@ package catalog_test
 import (
 	"context"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/code2rich/rigdepot/ext/resource"
 	"github.com/code2rich/rigdepot/internal/gitrepo"
+	"github.com/code2rich/rigdepot/internal/server/audit"
 	"github.com/code2rich/rigdepot/internal/server/catalog"
 	"github.com/code2rich/rigdepot/internal/server/dbx"
 	"github.com/code2rich/rigdepot/internal/server/dbx/dbxtest"
@@ -41,6 +43,10 @@ func TestAdoptUploadedSkill(t *testing.T) {
 		initial, err := f.svc.CreateSkillDraft(ctx, admin, code, archive("Original.\n"))
 		if err != nil {
 			t.Fatal(err)
+		}
+		if page, err := f.log.Query(ctx, audit.Filter{Action: "resource.create"}, 10, ""); err != nil || len(page.Rows) != 1 ||
+			!strings.Contains(page.Rows[0].Change, `"via":"skill_intake"`) {
+			t.Fatalf("the audit log does not say the draft came through the intake: %+v %v", page.Rows, err)
 		}
 		v1, live, err := f.svc.Publish(ctx, admin, code, initial.Draft.ETag(), "initial upload")
 		if err != nil {

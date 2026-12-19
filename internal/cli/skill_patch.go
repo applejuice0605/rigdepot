@@ -77,7 +77,7 @@ func (s skillMCP) export(ctx context.Context, in skillArgs) (any, error) {
 	return result, nil
 }
 
-func (s skillMCP) readManagedSkill(ctx context.Context, in skillArgs, filter func(fs.FS) fs.FS) (manifest.Entry, sync.SkillBase, *bundle.Files, error) {
+func (s skillMCP) readManagedSkill(ctx context.Context, in skillArgs, filter func(fsys fs.FS, local []string) fs.FS) (manifest.Entry, sync.SkillBase, *bundle.Files, error) {
 	store := manifest.Open(s.local.data)
 	m, err := store.Read()
 	if err != nil {
@@ -112,7 +112,7 @@ func (s skillMCP) readManagedSkill(ctx context.Context, in skillArgs, filter fun
 	}
 	var fsys fs.FS = skillPatchFS{FS: root.FS(), local: entry.Local}
 	if filter != nil {
-		fsys = filter(fsys)
+		fsys = filter(root.FS(), entry.Local)
 	}
 	changes, err := bundle.Snapshot(fsys)
 	if err != nil {

@@ -15,8 +15,10 @@ import (
 	"io/fs"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"go.yaml.in/yaml/v4"
 
@@ -35,33 +37,50 @@ type skillIntake struct {
 	code string
 }
 
-func openSkillIntake(dir string) (*skillIntake, error) {
-	abs, err := filepath.Abs(dir)
+// openSkillIntake opens the skill directory to submit. Without dir, it is the directory named with
+// --draft-source, if there is one only.
+func (u uploadDirs) openSkillIntake(dir string) (*skillIntake, error) {
+	if dir == "" {
+		if len(u) != 1 {
+			return nil, fmt.Errorf("several directories are allowed; give the skill directory as source: %s", strings.Join(u, ", "))
+		}
+		dir = u[0]
+	}
+	full, err := u.resolve(dir)
 	if err != nil {
 		return nil, err
 	}
-	code := filepath.Base(abs)
+	code := filepath.Base(full)
 	if !resource.ValidCode(code) {
 		return nil, fmt.Errorf("draft source directory name must be a valid %s resource code", brand.Name)
 	}
-	root, err := os.OpenRoot(abs)
+	root, err := os.OpenRoot(full)
 	if err != nil {
 		return nil, err
 	}
 	return &skillIntake{root: root, code: code}, nil
 }
 
-func (s skillMCP) draftTools(source *skillIntake) []mcprun.LocalTool {
+func (s skillMCP) draftTools() []mcprun.LocalTool {
+	source := map[string]any{"type": "string", "description": "Absolute path of the skill directory, inside a directory named with --draft-source. Optional when that names one skill."}
 	preview := mcprun.LocalTool{
 		Name:        "rgd_skill_draft_preview",
-		Description: "Preview the configured local skill directory and its destination. Show the file list and findings, then ask the user to approve this exact preview before submitting.",
-		InputSchema: map[string]any{"type": "object", "additionalProperties": false},
+		Description: "Preview a local skill directory and its destination. Show the file list, the skipped files and the findings, then ask the user to approve this exact preview before submitting. A preview expires after a few minutes.",
+		InputSchema: map[string]any{"type": "object", "additionalProperties": false, "properties": map[string]any{"source": source}},
 		ReadOnly:    true,
 		Call: func(ctx context.Context, raw json.RawMessage) (any, error) {
-			if err := skillArguments(raw, &struct{}{}); err != nil {
+			var in struct {
+				Source string `json:"source"`
+			}
+			if err := skillArguments(raw, &in); err != nil {
 				return nil, err
 			}
-			_, _, plan, err := s.planDraft(ctx, source)
+			src, err := s.uploads.openSkillIntake(in.Source)
+			if err != nil {
+				return nil, err
+			}
+			defer src.root.Close()
+			_, _, plan, err := s.planDraft(ctx, src)
 			return plan, err
 		},
 	}
@@ -69,16 +88,22 @@ func (s skillMCP) draftTools(source *skillIntake) []mcprun.LocalTool {
 		Name:        "rgd_skill_draft_submit",
 		Description: "Create the first draft from a preview the user has explicitly approved. Leaves existing resources untouched and returns the review URL.",
 		InputSchema: map[string]any{"type": "object", "additionalProperties": false,
-			"properties": map[string]any{"plan_id": map[string]any{"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+			"properties": map[string]any{"source": source, "plan_id": map[string]any{"type": "string", "pattern": "^[0-9a-f]{64}$"}},
 			"required":   []string{"plan_id"}},
 		Call: func(ctx context.Context, raw json.RawMessage) (any, error) {
 			var in struct {
+				Source string `json:"source"`
 				PlanID string `json:"plan_id"`
 			}
 			if err := skillArguments(raw, &in); err != nil {
 				return nil, err
 			}
-			return s.submitDraft(ctx, source, in.PlanID)
+			src, err := s.uploads.openSkillIntake(in.Source)
+			if err != nil {
+				return nil, err
+			}
+			defer src.root.Close()
+			return s.submitDraft(ctx, src, in.PlanID)
 		},
 	}
 	return []mcprun.LocalTool{preview, submit}
@@ -94,8 +119,11 @@ type draftPlan struct {
 	Policy      string         `json:"policy"`
 	ArchiveHash string         `json:"archive_sha256"`
 	Files       []draftFile    `json:"files"`
+	Skipped     []string       `json:"skipped"` // not uploaded
 	Findings    []draftFinding `json:"findings"`
 	CanSubmit   bool           `json:"can_submit"`
+
+	key []byte // what PlanID is bound to
 }
 
 type draftFile struct {
@@ -126,18 +154,18 @@ func (s skillMCP) planDraft(ctx context.Context, source *skillIntake) (*apiclien
 	}
 	plan.Server, plan.Account = creds.Server, creds.Username
 	// Bind the exact archive to the selected source and destination identity.
-	key, _ := json.Marshal([]string{plan.Code, plan.Source, plan.Server, creds.UserID, plan.ArchiveHash})
-	digest := sha256.Sum256(key)
-	plan.PlanID = hex.EncodeToString(digest[:])
+	plan.key, _ = json.Marshal([]string{plan.Code, plan.Source, plan.Server, creds.UserID, plan.ArchiveHash})
+	plan.PlanID = planID(plan.key, time.Now())
 	return client, archive, plan, nil
 }
 
 func (s skillMCP) readDraft(ctx context.Context, source *skillIntake) ([]byte, draftPlan, error) {
-	plan := draftPlan{Code: source.code, Source: source.root.Name(), Files: []draftFile{}, Findings: []draftFinding{}}
+	plan := draftPlan{Code: source.code, Source: source.root.Name(), Files: []draftFile{}, Skipped: []string{}, Findings: []draftFinding{}}
 	if _, err := source.root.Lstat(executor.MarkerFile); !errors.Is(err, fs.ErrNotExist) {
 		return nil, plan, errors.New("draft intake requires an unmanaged skill directory")
 	}
-	files, err := bundle.Snapshot(intakeFS{FS: source.root.FS()})
+	files, err := bundle.Snapshot(uploadFS{FS: source.root.FS(), skipped: &plan.Skipped,
+		skip: func(p string) bool { return ignoreUploadName(path.Base(p)) }})
 	if err != nil {
 		return nil, plan, err
 	}
@@ -148,6 +176,9 @@ func (s skillMCP) readDraft(ctx context.Context, source *skillIntake) ([]byte, d
 	for _, name := range files.Paths() {
 		data, err := files.ReadFile(name)
 		if err != nil {
+			return nil, plan, err
+		}
+		if err := checkUploadFile(name, data); err != nil {
 			return nil, plan, err
 		}
 		content[name] = data
@@ -232,8 +263,8 @@ func (s skillMCP) submitDraft(ctx context.Context, source *skillIntake, approved
 	if err != nil {
 		return nil, err
 	}
-	if approved != plan.PlanID {
-		return nil, errors.New("the files or destination changed; preview the draft again")
+	if !planCurrent(approved, plan.key, time.Now()) {
+		return nil, errPlanStale
 	}
 	if !plan.CanSubmit {
 		return nil, errors.New("resolve the blocking findings in the draft preview before submitting")
@@ -253,34 +284,4 @@ func (s skillMCP) submitDraft(ctx context.Context, source *skillIntake, approved
 		"checks":     res.JSON201.Checks,
 		"review_url": strings.TrimRight(plan.Server, "/") + "/manage/resources/" + url.PathEscape(plan.Code),
 	}, nil
-}
-
-type intakeFS struct{ fs.FS }
-
-func (f intakeFS) ReadDir(dir string) ([]fs.DirEntry, error) {
-	entries, err := fs.ReadDir(f.FS, dir)
-	if err != nil {
-		return nil, err
-	}
-	var kept []fs.DirEntry
-	for _, e := range entries {
-		if !ignoreIntakeName(e.Name()) {
-			kept = append(kept, e)
-		}
-	}
-	return kept, nil
-}
-
-func ignoreIntakeName(name string) bool {
-	name = strings.ToLower(name)
-	if strings.HasPrefix(name, ".") || strings.HasSuffix(name, ".pyc") || strings.HasSuffix(name, ".key") ||
-		strings.HasSuffix(name, ".p12") || strings.HasSuffix(name, ".pfx") {
-		return true
-	}
-	switch name {
-	case "node_modules", "venv", "plans", "audit.jsonl", "__pycache__", "id_rsa", "id_ed25519":
-		return true
-	default:
-		return false
-	}
 }

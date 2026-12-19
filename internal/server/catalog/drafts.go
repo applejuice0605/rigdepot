@@ -40,6 +40,8 @@ type draftInput struct {
 	checkIfMatch bool
 	createOnly   bool
 	update       *skillUpdate
+	// via names the way the draft came in the audit log, when it is not the console or an import.
+	via string
 }
 
 type skillUpdate struct {
@@ -215,6 +217,9 @@ func (s *Service) saveDraft(ctx context.Context, a access.Actor, in draftInput) 
 		change := map[string]any{"draft": string(c.Resource.Digest), "origin": string(in.origin), "blocking": rep.Counts().Blocking}
 		if in.commit != "" {
 			change["commit"] = in.commit
+		}
+		if in.via != "" {
+			change["via"] = in.via
 		}
 		if err := o.record(action, obj, change); err != nil {
 			return err
@@ -613,7 +618,7 @@ func (s *Service) UpdateSkillDraft(ctx context.Context, a access.Actor, code str
 	if n := c.Report.Counts().Blocking; n > 0 {
 		return DraftResult{}, ErrCheckBlocked.with(map[string]any{"blocking": n})
 	}
-	return s.saveDraft(ctx, a, draftInput{c: c, origin: OriginUpload, update: &update})
+	return s.saveDraft(ctx, a, draftInput{c: c, origin: OriginUpload, update: &update, via: "skill_update"})
 }
 
 func matchSkillUpdate(r Resource, update skillUpdate) error {
@@ -667,7 +672,11 @@ func (s *Service) upload(ctx context.Context, a access.Actor, code, kindID strin
 	if err != nil {
 		return DraftResult{}, err
 	}
-	return s.saveDraft(ctx, a, draftInput{c: c, origin: OriginUpload, ifMatch: ifMatch, checkIfMatch: true, createOnly: createOnly})
+	in := draftInput{c: c, origin: OriginUpload, ifMatch: ifMatch, checkIfMatch: true, createOnly: createOnly}
+	if createOnly {
+		in.via = "skill_intake"
+	}
+	return s.saveDraft(ctx, a, in)
 }
 
 // secretsRule is the rule whose findings can be waived: a suspected secret can be a documented

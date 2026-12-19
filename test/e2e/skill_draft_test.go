@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/code2rich/rigdepot/internal/brand"
 )
 
 func TestSkillDraftIntake(t *testing.T) {
@@ -33,6 +35,12 @@ func TestSkillDraftIntake(t *testing.T) {
 	write(".env", "SECRET=ignored-example")
 	const draftPath = "/api/v1/resources/trial-skill/draft"
 
+	for _, dir := range []string{".agents/skills", ".claude/skills"} {
+		if err := os.MkdirAll(w.path(dir), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+
 	call := func(name string, args map[string]string) (map[string]any, string) {
 		t.Helper()
 		req, err := json.Marshal(map[string]any{
@@ -42,7 +50,8 @@ func TestSkillDraftIntake(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		r := w.mustInput(exitOK, string(req)+"\n", "mcp", "skills", "--draft-source", source, "--allow-install", "--allow-draft-update")
+		r := w.mustInput(exitOK, string(req)+"\n", "mcp", "skills", "--draft-source", source, "--draft-source", w.path(".agents/skills"), "--draft-source", w.path(".claude/skills"),
+			"--allow-install", "--allow-draft-update")
 		var reply struct {
 			Result struct {
 				Structured map[string]any `json:"structuredContent"`
@@ -63,7 +72,7 @@ func TestSkillDraftIntake(t *testing.T) {
 	}
 	preview := func() map[string]any {
 		t.Helper()
-		res, issue := call("rgd_skill_draft_preview", map[string]string{})
+		res, issue := call("rgd_skill_draft_preview", map[string]string{"source": source})
 		if issue != "" || res["can_submit"] != true {
 			t.Fatalf("preview: %v %s", res, issue)
 		}
@@ -71,9 +80,15 @@ func TestSkillDraftIntake(t *testing.T) {
 	}
 	submit := func(plan map[string]any) (map[string]any, string) {
 		t.Helper()
-		return call("rgd_skill_draft_submit", map[string]string{"plan_id": plan["plan_id"].(string)})
+		return call("rgd_skill_draft_submit", map[string]string{"source": source, "plan_id": plan["plan_id"].(string)})
 	}
 	p := preview()
+	if skipped, _ := p["skipped"].([]any); len(skipped) != 1 || skipped[0] != ".env" {
+		t.Fatalf("the preview must name the files it leaves out: %v", p["skipped"])
+	}
+	if _, issue := call("rgd_skill_draft_preview", map[string]string{"source": t.TempDir()}); !strings.Contains(issue, "outside") {
+		t.Fatalf("a directory that is not allowed was read: %q", issue)
+	}
 	if p["scope"] != "me" || p["policy"] != "optional" || len(p["files"].([]any)) != 2 {
 		t.Fatalf("preview must declare generated metadata and exclude local secrets: %v", p)
 	}
@@ -146,7 +161,7 @@ func TestSkillDraftIntake(t *testing.T) {
 	install("claude-code")
 	edit := func(dir, body string) {
 		t.Helper()
-		if err := os.WriteFile(w.path(dir+"/rgd-trial-skill/SKILL.md"), []byte(body), 0o600); err != nil {
+		if err := os.WriteFile(w.path(dir+"/"+brand.Prefix+"trial-skill/SKILL.md"), []byte(body), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -154,7 +169,7 @@ func TestSkillDraftIntake(t *testing.T) {
 	claudeArgs := map[string]string{"code": "trial-skill", "tool": "claude-code"}
 	edit(".agents/skills", original+"\nCodex edits.\n")
 	edit(".claude/skills", original+"\nClaude Code edits.\n")
-	if err := os.WriteFile(w.path(".agents/skills/rgd-trial-skill/.env"), []byte("DO_NOT_UPLOAD=local"), 0o600); err != nil {
+	if err := os.WriteFile(w.path(".agents/skills/"+brand.Prefix+"trial-skill/.env"), []byte("DO_NOT_UPLOAD=local"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	for _, args := range []map[string]string{codexArgs, claudeArgs} {

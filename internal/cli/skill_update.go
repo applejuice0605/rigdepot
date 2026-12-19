@@ -8,7 +8,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,10 +17,12 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/code2rich/rigdepot/ext/adapter"
 	"github.com/code2rich/rigdepot/ext/resource"
 	"github.com/code2rich/rigdepot/internal/apiclient"
+	"github.com/code2rich/rigdepot/internal/brand"
 	"github.com/code2rich/rigdepot/internal/bundle"
 	"github.com/code2rich/rigdepot/internal/desired"
 	"github.com/code2rich/rigdepot/internal/localconfig"
@@ -36,7 +37,10 @@ type skillUpdatePlan struct {
 	Account     string            `json:"account"`
 	Scope       apiclient.Scope   `json:"scope"`
 	Changes     []skillUpdateFile `json:"changes"`
+	Skipped     []string          `json:"skipped"` // local files that are not uploaded
 	PlanID      string            `json:"plan_id"`
+
+	key []byte // what PlanID is bound to
 }
 
 type skillUpdateFile struct {
@@ -57,10 +61,10 @@ func (s skillMCP) updateTools() []mcprun.LocalTool {
 }
 
 func (s skillMCP) planSkillUpdate(ctx context.Context, in skillArgs) (*apiclient.ClientWithResponses, []byte, string, skillUpdatePlan, error) {
-	plan := skillUpdatePlan{Code: in.Code, Tool: in.Tool}
+	plan := skillUpdatePlan{Code: in.Code, Tool: in.Tool, Skipped: []string{}}
 	server := s.local.cfg.String(localconfig.KeyServer)
 	if server == "" {
-		return nil, nil, "", plan, errors.New("run rgd login before submitting a skill update")
+		return nil, nil, "", plan, fmt.Errorf("run %s login before submitting a skill update", brand.CLI)
 	}
 	creds, client, err := s.app.signedIn(s.local.cfg, server)
 	if err != nil {
@@ -86,8 +90,13 @@ func (s skillMCP) planSkillUpdate(ctx context.Context, in skillArgs) (*apiclient
 	if r.HasDraft {
 		return nil, nil, "", plan, errors.New("the server already has a draft; review it before submitting another update")
 	}
-	entry, base, local, err := s.readManagedSkill(ctx, in, func(f fs.FS) fs.FS { return intakeFS{FS: f} })
+	entry, base, local, err := s.readManagedSkill(ctx, in, func(f fs.FS, local []string) fs.FS {
+		return uploadFS{FS: f, skipped: &plan.Skipped, skip: func(p string) bool { return skipSkillUpdatePath(p, local) }}
+	})
 	if err != nil {
+		return nil, nil, "", plan, err
+	}
+	if _, err := s.uploads.resolve(s.app.nativePath(s.local, entry.Path)); err != nil {
 		return nil, nil, "", plan, err
 	}
 	if base.Source.Type != desired.SourceServer || base.Source.URL != creds.Server || entry.Version != *r.Version {
@@ -99,9 +108,8 @@ func (s skillMCP) planSkillUpdate(ctx context.Context, in skillArgs) (*apiclient
 	}
 	plan.BaseVersion, plan.Server, plan.Account, plan.Scope, plan.Changes = entry.Version, creds.Server, creds.Username, r.Scope, changes
 	content := sha256.Sum256(data)
-	key, _ := json.Marshal([]any{in.Code, in.Tool, creds.Server, creds.UserID, entry.Version, entry.Digest, r.Etag, content})
-	sum := sha256.Sum256(key)
-	plan.PlanID = hex.EncodeToString(sum[:])
+	plan.key, _ = json.Marshal([]any{in.Code, in.Tool, creds.Server, creds.UserID, entry.Version, entry.Digest, r.Etag, content})
+	plan.PlanID = planID(plan.key, time.Now())
 	return client, data, r.Etag, plan, nil
 }
 
@@ -133,6 +141,11 @@ func prepareSkillUpdate(base []adapter.File, local *bundle.Files, devicePaths []
 	for _, name := range slices.Sorted(maps.Keys(after)) {
 		prior, exists := before[name]
 		file := after[name]
+		if !bytes.Equal(prior.Data, file.Data) {
+			if err := checkUploadFile(name, file.Data); err != nil {
+				return nil, nil, err
+			}
+		}
 		switch {
 		case !exists:
 			changes = append(changes, skillUpdateFile{name, "add"})
@@ -177,7 +190,7 @@ func skipSkillUpdatePath(name string, devicePaths []string) bool {
 		return true
 	}
 	for part := range strings.SplitSeq(name, "/") {
-		if ignoreIntakeName(part) {
+		if ignoreUploadName(part) {
 			return true
 		}
 	}
@@ -189,8 +202,8 @@ func (s skillMCP) submitSkillUpdate(ctx context.Context, in skillArgs) (any, err
 	if err != nil {
 		return nil, err
 	}
-	if in.PlanID != plan.PlanID {
-		return nil, errors.New("the local files or server state changed; preview the update again")
+	if !planCurrent(in.PlanID, plan.key, time.Now()) {
+		return nil, errPlanStale
 	}
 	res, err := client.UpdateSkillDraftWithBodyWithResponse(ctx, in.Code, &apiclient.UpdateSkillDraftParams{
 		BaseVersion: plan.BaseVersion, IfMatch: &etag,

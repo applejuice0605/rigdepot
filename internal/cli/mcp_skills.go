@@ -30,7 +30,7 @@ func init() { register("mcp", newMCPSkillsCmd) }
 func newMCPSkillsCmd(a *app) *cobra.Command {
 	var src sourceFlags
 	var allowInstall, allowDraftUpdate bool
-	var draftSource string
+	var draftSources []string
 	cmd := &cobra.Command{
 		Use:   "skills",
 		Short: a.p.T(msg.MCPSkillsShort),
@@ -42,22 +42,20 @@ func newMCPSkillsCmd(a *app) *cobra.Command {
 			}
 			s := skillMCP{app: a, local: l, src: src}
 			tools := s.tools(allowInstall)
-			if allowDraftUpdate {
-				if src.repo != "" {
-					return fmt.Errorf("--allow-draft-update needs the authenticated %s server", brand.Name)
-				}
-				tools = append(tools, s.updateTools()...)
+			if allowDraftUpdate && len(draftSources) == 0 {
+				return errors.New("--allow-draft-update needs --draft-source: the directories whose skills may be uploaded")
 			}
-			if draftSource != "" {
+			if len(draftSources) > 0 {
 				if src.repo != "" {
 					return fmt.Errorf("--draft-source needs the authenticated %s server", brand.Name)
 				}
-				source, err := openSkillIntake(draftSource)
-				if err != nil {
+				if s.uploads, err = openUploadDirs(draftSources); err != nil {
 					return err
 				}
-				defer source.root.Close()
-				tools = append(tools, s.draftTools(source)...)
+				tools = append(tools, s.draftTools()...)
+			}
+			if allowDraftUpdate {
+				tools = append(tools, s.updateTools()...)
 			}
 			return mcprun.ServeLocal(cmd.Context(), brand.CLILong+"-skills", tools, mcprun.Options{
 				Stdin: a.env.Stdin, Stdout: a.env.Stdout, Stderr: a.env.Stderr, Version: apiclient.Version(),
@@ -67,7 +65,7 @@ func newMCPSkillsCmd(a *app) *cobra.Command {
 	a.addSourceFlags(cmd, &src)
 	cmd.Flags().BoolVar(&allowInstall, "allow-install", false, a.p.T(msg.MCPSkillsAllowInstall))
 	cmd.Flags().BoolVar(&allowDraftUpdate, "allow-draft-update", false, a.p.T(msg.MCPSkillsAllowDraftUpdate))
-	cmd.Flags().StringVar(&draftSource, "draft-source", "", a.p.T(msg.MCPSkillsDraftSource))
+	cmd.Flags().StringArrayVar(&draftSources, "draft-source", nil, a.p.T(msg.MCPSkillsDraftSource))
 	return cmd
 }
 
@@ -75,6 +73,8 @@ type skillMCP struct {
 	app   *app
 	local *local
 	src   sourceFlags
+	// uploads is what --draft-source allows to be sent to the server.
+	uploads uploadDirs
 }
 
 type skillArgs struct {

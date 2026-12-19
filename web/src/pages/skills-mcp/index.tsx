@@ -52,7 +52,10 @@ export default function SkillsMCP() {
           <section class="card pad">
             <h3>{t('skills_mcp.intake')}</h3>
             <p class="dim t13">{t('skills_mcp.intake_desc')}</p>
-            <Cmd text={`${CLI} mcp skills --draft-source "/absolute/path/to/skill-code"`} />
+            <Cmd text={`${CLI} mcp skills --draft-source "/absolute/path/to/my-skills"`} />
+            <Cmd
+              text={`${CLI} mcp skills --draft-source "$HOME/.claude/skills" --allow-install --allow-draft-update`}
+            />
           </section>
         </div>
       </div>

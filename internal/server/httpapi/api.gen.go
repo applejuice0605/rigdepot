@@ -2291,7 +2291,7 @@ type FileChange struct {
 	Change FileChangeChange `json:"change"`
 	Path   string           `json:"path"`
 
-	// Unified Unified diff for text files that were modified.
+	// Unified Unified diff for added, removed, or modified text files when small enough to render. Empty for binary files, for added or removed files over 256 KiB or 2000 lines, for changes too large to compare, and for files after the response's 4 MiB total of unified diffs (in path order) is spent.
 	Unified *string `json:"unified,omitempty"`
 }
 
