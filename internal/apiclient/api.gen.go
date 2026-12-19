@@ -5115,7 +5115,8 @@ type ClientInterface interface {
 	// one (`400 resource.personal_env_not_dev`).
 	//
 	// When the resource already has a draft, `If-Match` with its ETag is
-	// required. Saving runs the same checks as an import.
+	// required. When no draft exists, supplying a stale `If-Match` returns
+	// `412`. Saving runs the same checks as an import.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -5141,7 +5142,8 @@ type ClientInterface interface {
 	// one (`400 resource.personal_env_not_dev`).
 	//
 	// When the resource already has a draft, `If-Match` with its ETag is
-	// required. Saving runs the same checks as an import.
+	// required. When no draft exists, supplying a stale `If-Match` returns
+	// `412`. Saving runs the same checks as an import.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -5156,7 +5158,8 @@ type ClientInterface interface {
 	// read: `413`). Unpacking applies the same path-safety rules as an
 	// import (`400 bundle.unsafe_path`), then the same checks. `kind` is
 	// needed when the upload creates the resource. When the resource
-	// already has a draft, `If-Match` with its ETag is required.
+	// already has a draft, `If-Match` with its ETag is required; supplying
+	// a stale `If-Match` when no draft exists returns `412`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -7537,7 +7540,8 @@ func (c *Client) GetDraft(ctx context.Context, code ResourceCode, reqEditors ...
 // one (`400 resource.personal_env_not_dev`).
 //
 // When the resource already has a draft, `If-Match` with its ETag is
-// required. Saving runs the same checks as an import.
+// required. When no draft exists, supplying a stale `If-Match` returns
+// `412`. Saving runs the same checks as an import.
 //
 // Takes any type of body and a specified content type.
 //
@@ -7573,7 +7577,8 @@ func (c *Client) PutDraftWithBody(ctx context.Context, code ResourceCode, params
 // one (`400 resource.personal_env_not_dev`).
 //
 // When the resource already has a draft, `If-Match` with its ETag is
-// required. Saving runs the same checks as an import.
+// required. When no draft exists, supplying a stale `If-Match` returns
+// `412`. Saving runs the same checks as an import.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -7598,7 +7603,8 @@ func (c *Client) PutDraft(ctx context.Context, code ResourceCode, params *PutDra
 // read: `413`). Unpacking applies the same path-safety rules as an
 // import (`400 bundle.unsafe_path`), then the same checks. `kind` is
 // needed when the upload creates the resource. When the resource
-// already has a draft, `If-Match` with its ETag is required.
+// already has a draft, `If-Match` with its ETag is required; supplying
+// a stale `If-Match` when no draft exists returns `412`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -14595,7 +14601,8 @@ type ClientWithResponsesInterface interface {
 	// one (`400 resource.personal_env_not_dev`).
 	//
 	// When the resource already has a draft, `If-Match` with its ETag is
-	// required. Saving runs the same checks as an import.
+	// required. When no draft exists, supplying a stale `If-Match` returns
+	// `412`. Saving runs the same checks as an import.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14621,7 +14628,8 @@ type ClientWithResponsesInterface interface {
 	// one (`400 resource.personal_env_not_dev`).
 	//
 	// When the resource already has a draft, `If-Match` with its ETag is
-	// required. Saving runs the same checks as an import.
+	// required. When no draft exists, supplying a stale `If-Match` returns
+	// `412`. Saving runs the same checks as an import.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14636,7 +14644,8 @@ type ClientWithResponsesInterface interface {
 	// read: `413`). Unpacking applies the same path-safety rules as an
 	// import (`400 bundle.unsafe_path`), then the same checks. `kind` is
 	// needed when the upload creates the resource. When the resource
-	// already has a draft, `If-Match` with its ETag is required.
+	// already has a draft, `If-Match` with its ETag is required; supplying
+	// a stale `If-Match` when no draft exists returns `412`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -22415,7 +22424,8 @@ func (c *ClientWithResponses) GetDraftWithResponse(ctx context.Context, code Res
 // one (`400 resource.personal_env_not_dev`).
 //
 // When the resource already has a draft, `If-Match` with its ETag is
-// required. Saving runs the same checks as an import.
+// required. When no draft exists, supplying a stale `If-Match` returns
+// `412`. Saving runs the same checks as an import.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -22447,7 +22457,8 @@ func (c *ClientWithResponses) PutDraftWithBodyWithResponse(ctx context.Context, 
 // one (`400 resource.personal_env_not_dev`).
 //
 // When the resource already has a draft, `If-Match` with its ETag is
-// required. Saving runs the same checks as an import.
+// required. When no draft exists, supplying a stale `If-Match` returns
+// `412`. Saving runs the same checks as an import.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -22468,7 +22479,8 @@ func (c *ClientWithResponses) PutDraftWithResponse(ctx context.Context, code Res
 // read: `413`). Unpacking applies the same path-safety rules as an
 // import (`400 bundle.unsafe_path`), then the same checks. `kind` is
 // needed when the upload creates the resource. When the resource
-// already has a draft, `If-Match` with its ETag is required.
+// already has a draft, `If-Match` with its ETag is required; supplying
+// a stale `If-Match` when no draft exists returns `412`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
