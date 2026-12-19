@@ -1059,8 +1059,10 @@ func (e UserStatus) Valid() bool {
 // AcceptInviteRequest defines model for AcceptInviteRequest.
 type AcceptInviteRequest struct {
 	DisplayName string `json:"display_name"`
-	Password    string `json:"password"`
-	Username    string `json:"username"`
+
+	// Password Effective minimum is the platform setting password.min_length (default 12).
+	Password string `json:"password"`
+	Username string `json:"username"`
 }
 
 // AccessToken defines model for AccessToken.
@@ -1383,7 +1385,9 @@ type CatalogResource struct {
 // ChangePasswordRequest defines model for ChangePasswordRequest.
 type ChangePasswordRequest struct {
 	CurrentPassword string `json:"current_password"`
-	NewPassword     string `json:"new_password"`
+
+	// NewPassword Effective minimum is the platform setting password.min_length (default 12).
+	NewPassword string `json:"new_password"`
 }
 
 // CheckCounts defines model for CheckCounts.
@@ -2776,6 +2780,10 @@ type PlatformSettings struct {
 	Organization struct {
 		Name string `json:"name"`
 	} `json:"organization"`
+	Password *struct {
+		// MinLength Minimum length for new local account passwords (default 12).
+		MinLength int `json:"min_length"`
+	} `json:"password,omitempty"`
 }
 
 // Policy `required` - everyone in scope gets it and cannot turn it off; `recommended` - on by default; `optional` - only for those who turn it on.
@@ -3252,6 +3260,9 @@ type ServerMeta struct {
 	// Organization The organisation's display name, when set.
 	Organization *string `json:"organization,omitempty"`
 
+	// PasswordMinLength Effective minimum length of local account passwords (default 12).
+	PasswordMinLength *int `json:"password_min_length,omitempty"`
+
 	// SetupComplete False until the first-run wizard is closed; the console then shows the wizard.
 	SetupComplete bool `json:"setup_complete"`
 
@@ -3281,8 +3292,10 @@ type SetSecretRequest struct {
 type SetupAdminRequest struct {
 	DisplayName *string              `json:"display_name,omitempty"`
 	Email       *openapi_types.Email `json:"email,omitempty"`
-	Password    string               `json:"password"`
-	Username    string               `json:"username"`
+
+	// Password Effective minimum is the platform setting password.min_length (default 12).
+	Password string `json:"password"`
+	Username string `json:"username"`
 }
 
 // SetupStatus defines model for SetupStatus.
@@ -3516,6 +3529,9 @@ type UpdateSettingsRequest struct {
 	Organization *struct {
 		Name *string `json:"name,omitempty"`
 	} `json:"organization,omitempty"`
+	Password *struct {
+		MinLength *int `json:"min_length,omitempty"`
+	} `json:"password,omitempty"`
 }
 
 // UpdateSettingsRequestMailSecurity defines model for UpdateSettingsRequest.Mail.Security.

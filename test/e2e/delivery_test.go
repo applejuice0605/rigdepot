@@ -84,7 +84,7 @@ func (w *world) login(srv *server, b *browser) {
 }
 
 // TestSyncFromTheServer is M1-27 end to end: the real rgd signs in to the real rgd-server, syncs
-// what the server publishes into a home with three AI tools, reports what it installed, and the
+// what the server publishes into a home with five AI tools, reports what it installed, and the
 // server shows it. A choice made with rgd disable reaches the server; when the server cannot be
 // reached, sync works from what the server said last and removes nothing, and uninstall still
 // restores every byte.
@@ -143,7 +143,7 @@ func TestSyncFromTheServer(t *testing.T) {
 		}
 	}
 	b.get("/api/v1/me/devices", &devices)
-	if len(devices.Items) != 1 || devices.Items[0].LastSync == nil || devices.Items[0].LastSync.Result != "ok" || len(devices.Items[0].Tools) != 3 {
+	if len(devices.Items) != 1 || devices.Items[0].LastSync == nil || devices.Items[0].LastSync.Result != "ok" || len(devices.Items[0].Tools) != 5 {
 		t.Errorf("my devices: %+v", devices)
 	}
 	var summary struct {

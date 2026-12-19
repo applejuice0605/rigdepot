@@ -23,7 +23,10 @@ import (
 )
 
 // requiredCases are the homes every adapter has fixtures for. Each guards something the product
-// promises about any tool; a tool with situations of its own adds cases next to them.
+// promises about any tool; a tool with situations of its own adds cases next to them. The
+// broken-config case has the [unreadable] assertions only for an adapter that manages a
+// configuration file (managesConfigFile); for any other it holds one of the tool's own files that
+// does not parse, which the sync must leave alone.
 var requiredCases = []string{"fresh", "user-config", "crlf-bom", "broken-config", "occupied"}
 
 // The names of the cases whose own assertions the suite knows.

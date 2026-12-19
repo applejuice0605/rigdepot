@@ -2139,6 +2139,8 @@ export interface components {
             organization?: string;
             /** @description False until the first-run wizard is closed; the console then shows the wizard. */
             setup_complete: boolean;
+            /** @description Effective minimum length of local account passwords (default 12). */
+            password_min_length?: number;
             /** @example en */
             default_locale: string;
             /** @description Languages the console and messages are available in. */
@@ -2186,6 +2188,7 @@ export interface components {
             display_name?: string;
             /** Format: email */
             email?: string;
+            /** @description Effective minimum is the platform setting password.min_length (default 12). */
             password: string;
         };
         LoginRequest: {
@@ -2202,6 +2205,7 @@ export interface components {
         AcceptInviteRequest: {
             username: string;
             display_name: string;
+            /** @description Effective minimum is the platform setting password.min_length (default 12). */
             password: string;
         };
         Me: {
@@ -2231,6 +2235,7 @@ export interface components {
         };
         ChangePasswordRequest: {
             current_password: string;
+            /** @description Effective minimum is the platform setting password.min_length (default 12). */
             new_password: string;
         };
         Device: {
@@ -3509,6 +3514,10 @@ export interface components {
             organization: {
                 name: string;
             };
+            password?: {
+                /** @description Minimum length for new local account passwords (default 12). */
+                min_length: number;
+            };
             mail: components["schemas"]["MailSettings"];
             etag: components["schemas"]["Etag"];
         };
@@ -3529,6 +3538,9 @@ export interface components {
         UpdateSettingsRequest: {
             organization?: {
                 name?: string;
+            };
+            password?: {
+                min_length?: number;
             };
             mail?: {
                 enabled?: boolean;
@@ -3901,7 +3913,7 @@ export interface operations {
                  * @example {
                  *       "username": "admin",
                  *       "display_name": "Local administrator",
-                 *       "password": "<placeholder: at least 12 characters>"
+                 *       "password": "<placeholder: a long password>"
                  *     }
                  */
                 "application/json": components["schemas"]["SetupAdminRequest"];
@@ -4132,7 +4144,7 @@ export interface operations {
                  * @example {
                  *       "username": "ncolleague",
                  *       "display_name": "New Colleague",
-                 *       "password": "<placeholder: at least 12 characters>"
+                 *       "password": "<placeholder: a long password>"
                  *     }
                  */
                 "application/json": components["schemas"]["AcceptInviteRequest"];
@@ -4239,7 +4251,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "current_password": "<placeholder: current password>",
-                 *       "new_password": "<placeholder: at least 12 characters>"
+                 *       "new_password": "<placeholder: a long password>"
                  *     }
                  */
                 "application/json": components["schemas"]["ChangePasswordRequest"];

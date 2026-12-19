@@ -17,7 +17,7 @@ import { CenterCard } from '../../ui/center-card'
 import { Empty } from '../../ui/empty'
 import { Fail, isCode } from '../../ui/fail'
 import { Field } from '../../ui/field'
-import { USERNAME, MIN_PASSWORD } from './rules'
+import { USERNAME, minPassword } from './rules'
 
 type State =
   | { at: 'loading' }
@@ -89,7 +89,7 @@ export default function Invite() {
     const next: typeof errors = {}
     if (!name.trim()) next.name = t('invite.error.name')
     if (!USERNAME.test(username)) next.username = t('invite.error.username')
-    if (secret.length < MIN_PASSWORD) next.password = t('invite.error.password', { min: MIN_PASSWORD })
+    if (secret.length < minPassword()) next.password = t('invite.error.password', { min: minPassword() })
     else if (secret !== (again.current?.value ?? '')) next.again = t('invite.error.again')
     setErrors(next)
     setError(null)
@@ -178,7 +178,7 @@ export default function Invite() {
               label={t('invite.password')}
               type="password"
               autocomplete="new-password"
-              placeholder={t('invite.password.placeholder', { min: MIN_PASSWORD })}
+              placeholder={t('invite.password.placeholder', { min: minPassword() })}
               inputRef={password}
               error={errors.password}
             />
