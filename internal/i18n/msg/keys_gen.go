@@ -1041,6 +1041,10 @@ const (
 	MCPServeShort = "mcp.serve.short"
 	// MCPShort (cli.json): Start the MCP servers synced to this computer, with your personal secr…
 	MCPShort = "mcp.short"
+	// MCPSkillsAllowInstall (cli.json): Expose the skill apply tool to this MCP client; enable only in a clien…
+	MCPSkillsAllowInstall = "mcp.skills.allow_install"
+	// MCPSkillsShort (cli.json): Serve the Rigdepot skill catalog, installation previews, and local pat…
+	MCPSkillsShort = "mcp.skills.short"
 	// MCPUnknown (cli.json): There is no MCP server {{resource}} on this computer.
 	MCPUnknown = "mcp.unknown"
 	// MCPUnknownHint (cli.json): Run "{{cli}} sync" to get the MCP servers you can use.
