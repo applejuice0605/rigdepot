@@ -326,7 +326,7 @@ func (s *suite) runCase(r reporter, c fixtureCase) {
 
 	s.checkGolden(r, c, synced, res)
 	s.checkOthers(r, initial, synced, m)
-	if c.name == caseBroken {
+	if c.name == caseBroken && managesConfigFile(s.a.Profile()) {
 		s.checkUnreadable(r, ex, first, res, changes)
 	}
 	if c.name == caseOccupied {
@@ -580,6 +580,14 @@ func (s *suite) checkUnreadable(r reporter, ex executor, p planned, res syncResu
 	if len(changes) > 0 || res.writes > 0 {
 		r.fail(checkUnreadable, "with a configuration file that does not parse, the sync wrote:\n%s", describeChanges(changes))
 	}
+}
+
+// managesConfigFile tells whether the adapter sets keys in a configuration file of the tool.
+// MCP.Files is where a profile declares such a file; a tool without one (skills only, say) has
+// no file of its own that could fail to parse, so for it broken-config only shows that a broken
+// file of the tool is left alone ([others]) and does not stop the rest of the sync.
+func managesConfigFile(p adapter.Profile) bool {
+	return p.MCP != nil && len(p.MCP.Files) > 0
 }
 
 // checkLocal writes into the local directories of every tree that has them, the way an agent

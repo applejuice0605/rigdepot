@@ -127,6 +127,12 @@ func (s *Session) Apply(ctx context.Context, p *Plan, ap Approval) (*Result, err
 			continue
 		}
 		if it.Action == ActionRecord { // only the manifest changes; no consent needed
+			// Recording a digest the target no longer has would make the next plan take a
+			// change made since for one of ours.
+			if !ex.Observe(it.Target).Same(it.Observed) {
+				res.Retry = append(res.Retry, Failure{Item: it, Err: executor.ErrChanged})
+				continue
+			}
 			res.Done = append(res.Done, Done{Item: it})
 			continue
 		}
@@ -168,6 +174,18 @@ func (s *Session) Apply(ctx context.Context, p *Plan, ap Approval) (*Result, err
 	// entry, where the resources came from. Done even after a failure, for what was done.
 	if err := s.record(p, res); err != nil {
 		runErr = errors.Join(runErr, err)
+	} else {
+		for _, d := range res.Done {
+			s.e.rememberSkillBase(p, d.Item)
+		}
+		for _, it := range p.Items {
+			if it.Action == ActionNone && it.Entry != nil && it.Entry.Version == it.Resource.Version && it.Entry.Digest == it.Want {
+				s.e.rememberSkillBase(p, it)
+			}
+		}
+		if m, err := s.locked.Read(); err == nil {
+			pruneSkillBases(s.e.data, m)
+		}
 	}
 	if err := e.remember(ap.remember); err != nil && !errors.Is(err, errConsentUnknown) {
 		runErr = errors.Join(runErr, err)

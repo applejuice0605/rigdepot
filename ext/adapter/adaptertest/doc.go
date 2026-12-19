@@ -20,7 +20,8 @@
 //	│   ├── fresh/            the tool is installed and has no configuration yet
 //	│   ├── user-config/      the person's own configuration: comments, unknown keys, own entries
 //	│   ├── crlf-bom/         the same with CRLF line endings and a byte order mark
-//	│   ├── broken-config/    a configuration file that does not parse
+//	│   ├── broken-config/    a configuration file that does not parse (for a tool whose adapter
+//	│   │                     manages none: one of the tool's own files, left alone)
 //	│   ├── occupied/         the target names are taken by things that are not ours
 //	│   └── <more>/           situations of this tool (an inline TOML table, a moved root, …)
 //	└── golden/
@@ -63,8 +64,10 @@
 //	[local]          what is written into the local directories of a tree we wrote (an agent's
 //	                 memory) is not reported as a change, and survives an update
 //	[uninstall]      undoing everything restores the home byte for byte, directories included
-//	[unreadable]     broken-config: the plan reports ConfigUnreadable, sets no key in the broken
-//	                 file, and nothing at all is written
+//	[unreadable]     broken-config, for an adapter that manages a configuration file (its profile
+//	                 declares mcp.files): the plan reports ConfigUnreadable, sets no key in the
+//	                 broken file, and nothing at all is written. An adapter without one has
+//	                 nothing to refuse; [others] still holds the broken file unchanged.
 //	[occupied]       occupied: the taken names are reported and nothing of the person's is touched
 //
 // The network is blocked by Main for the whole test binary, so an adapter that uses it fails

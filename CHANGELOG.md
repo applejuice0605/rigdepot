@@ -8,6 +8,7 @@ One section per version, newest first. The text under a version's heading is tha
 
 ### What is in it
 
+- **Two more AI tools: Pi and DeepSeek Harness.** Both receive skills. DeepSeek Harness also reads `~/.agents/skills`, so a skill already there for Codex is not written a second time. Checked with Pi 1.5.2 and DeepSeek Harness 0.2.2-rc.5 on macOS.
 - **The shortest local account password is a platform setting.** Administrators choose 8 to 12 characters under Settings; the default stays 12 and the maximum 256. It applies to new passwords (setup, invitations, password changes, `rgd-server reset-admin`); existing passwords keep working.
 
 ### Needs attention
