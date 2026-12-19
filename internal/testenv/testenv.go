@@ -32,13 +32,13 @@ import (
 // blockedCommands are the external programs a test must not reach by
 // accident: the AI coding tools, git, and the system keychain tools. A
 // stand-in that fails takes their place at the front of PATH.
-var blockedCommands = []string{"claude", "codex", "opencode", "git", "security", "secret-tool"}
+var blockedCommands = []string{"claude", "codex", "opencode", "pi", "dsh", "git", "security", "secret-tool"}
 
 // toolVariables point AI coding tools at their configuration. A value left
 // over from the developer's shell would lead a test straight to real files.
 var toolVariables = []string{
 	"CLAUDE_CONFIG_DIR", "CODEX_HOME", "OPENCODE_CONFIG", "OPENCODE_CONFIG_DIR", "OPENCODE_CONFIG_CONTENT",
-	"GEMINI_CONFIG_DIR", "KIMI_CONFIG_DIR", "ZCODE_HOME",
+	"GEMINI_CONFIG_DIR", "KIMI_CONFIG_DIR", "ZCODE_HOME", "PI_CODING_AGENT_DIR", "DSH_HOME", "DSH_AGENTS_HOME",
 }
 
 // proxyVariables would route a test's requests through whatever proxy the

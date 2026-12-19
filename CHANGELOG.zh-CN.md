@@ -6,6 +6,10 @@
 
 ## Unreleased
 
+### 包含什么
+
+- **多支持两个 AI 工具：Pi 和 DeepSeek Harness。** 都能收到 Skill。DeepSeek Harness 还会读 `~/.agents/skills`，Codex 已经装在那里的 Skill 不会再写第二份。在 macOS 上用 Pi 1.5.2 和 DeepSeek Harness 0.2.2-rc.5 核对过。
+
 ### 需要注意
 
 - **资源没有草稿时，`PUT /api/v1/resources/{code}/draft` 和 `PUT /api/v1/resources/{code}/draft/bundle` 现在会拒绝过期的 `If-Match`。** 以前资源没有待发布的草稿时（例如刚发布过，或第一次创建），`If-Match` 会被忽略；现在两个接口都返回 `412 Precondition Failed`，免得客户端拿着旧草稿的 ETag 覆盖刚发布的内容。

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Rigdepot Authors
+id: pi
+name: Pi
+detect:
+  bins: [pi]
+  dirs: ["{config}"]
+  version: { run: [pi, --version], match: '(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)' }
+roots:
+  config: { env: PI_CODING_AGENT_DIR, default: "~/.pi/agent" }
+verified:
+  version: "1.5.2"
+  os: [darwin]
+  at: "2026-12-19"
+  how: >-
+    Verified on macOS arm64 with @earendil-works/pi-coding-agent 1.5.2 from npm (`pi --version`
+    printed `1.5.2`). In a temp dir T with `$T/agent/skills/rgd-probe/SKILL.md`, ran a Node script
+    with `HOME=$T PI_CODING_AGENT_DIR=$T/agent` that calls the package's exported `getAgentDir()`
+    and `loadSkills({ cwd, agentDir, skillPaths: [], includeDefaults: true })`: agentDir was
+    `$T/agent`, and the one skill returned was `rgd-probe` with baseDir
+    `$T/agent/skills/rgd-probe` and no diagnostics. Without the variable, agentDir was
+    `$T/.pi/agent` and the skill there was found. The variable is documented in
+    https://github.com/earendil-works/pi/blob/v1.5.2/packages/coding-agent/docs/environment-variables.md
+skills: { dir: "{config}/skills", layout: dir }

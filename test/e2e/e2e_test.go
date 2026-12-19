@@ -48,6 +48,8 @@ var fakeTools = []struct{ name, version string }{
 	{"claude", "2.1.330 (Claude Code)"},
 	{"codex", "codex-cli 0.172.0"},
 	{"opencode", "2.4.1"},
+	{"pi", "1.5.2"},
+	{"dsh", "0.2.2-rc.5"},
 }
 
 // The three files the tools keep their global configuration in, inside the fixture home.
