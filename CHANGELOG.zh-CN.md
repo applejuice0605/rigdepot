@@ -6,6 +6,10 @@
 
 ## Unreleased
 
+### 包含什么
+
+- **`rgd mcp skills`：本机的 Skill MCP 服务。** AI 工具可以列出本人能用的 Skill、预览安装某一个，并把已安装 Skill 的本机改动导出成 Git 补丁，不向外发送任何内容。安装要加 `--allow-install`，而且只执行预览过的那份计划。
+
 ### 需要注意
 
 - **资源没有草稿时，`PUT /api/v1/resources/{code}/draft` 和 `PUT /api/v1/resources/{code}/draft/bundle` 现在会拒绝过期的 `If-Match`。** 以前资源没有待发布的草稿时（例如刚发布过，或第一次创建），`If-Match` 会被忽略；现在两个接口都返回 `412 Precondition Failed`，免得客户端拿着旧草稿的 ETag 覆盖刚发布的内容。
