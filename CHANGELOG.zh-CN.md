@@ -6,6 +6,10 @@
 
 ## Unreleased
 
+### 包含什么
+
+- **本地账号密码的最短长度成为平台设置。** 管理员可以在「设置」里选 8 到 12 个字符；默认仍是 12，上限仍是 256。只检查新设的密码（首次设置、邀请、改密码、`rgd-server reset-admin`），已有的密码照常可用。
+
 ### 需要注意
 
 - **资源没有草稿时，`PUT /api/v1/resources/{code}/draft` 和 `PUT /api/v1/resources/{code}/draft/bundle` 现在会拒绝过期的 `If-Match`。** 以前资源没有待发布的草稿时（例如刚发布过，或第一次创建），`If-Match` 会被忽略；现在两个接口都返回 `412 Precondition Failed`，免得客户端拿着旧草稿的 ETag 覆盖刚发布的内容。

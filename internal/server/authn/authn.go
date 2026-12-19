@@ -147,7 +147,7 @@ type Service struct {
 	devices           DeviceTokens
 	hasher            *hasher
 	minPasswordLength func(context.Context) (int, error)
-	now     func() time.Time
+	now               func() time.Time
 
 	keys     *masterkey.Keyring
 	baseURL  *url.URL
@@ -173,7 +173,7 @@ func New(db *dbx.DB, o Options) *Service {
 		db: db, access: o.Access, audit: o.Audit, devices: o.Devices,
 		hasher: newHasher(o.Hash, o.MaxConcurrentHashes), now: o.Now,
 		minPasswordLength: o.MinPasswordLength,
-		keys: o.Keys, baseURL: o.BaseURL, kindList: o.Sources, kinds: map[string]identity.Provider{},
+		keys:              o.Keys, baseURL: o.BaseURL, kindList: o.Sources, kinds: map[string]identity.Provider{},
 	}
 	for _, p := range o.Sources {
 		s.kinds[p.ID()] = p

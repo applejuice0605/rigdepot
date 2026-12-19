@@ -74,13 +74,13 @@ func (e *ValidationError) Error() string { return fmt.Sprintf("settings: %s is %
 const (
 	keyOrgName           = "organization.name"
 	keyPasswordMinLength = "password.min_length"
-	keyMail         = "mail"
-	keyMailPassword = "mail.password" // sealed
-	keyModules      = "modules.enabled"
-	keyAuditKey     = "audit.key"   // sealed; never shown
-	keySetupToken   = "setup.token" // sealed; removed when the wizard completes
-	keyAdminCreated = "setup.admin_created_at"
-	keySetupDone    = "setup.completed_at"
+	keyMail              = "mail"
+	keyMailPassword      = "mail.password" // sealed
+	keyModules           = "modules.enabled"
+	keyAuditKey          = "audit.key"   // sealed; never shown
+	keySetupToken        = "setup.token" // sealed; removed when the wizard completes
+	keyAdminCreated      = "setup.admin_created_at"
+	keySetupDone         = "setup.completed_at"
 )
 
 // sealAD binds a sealed setting to its key: a sealed value copied to

@@ -19,7 +19,7 @@ import { PageHeader } from '../../ui/page-header'
 import { Fail } from '../../ui/fail'
 import { LoadError } from '../../ui/load'
 import { toast } from '../../ui/toast'
-import { MailCard, OrganizationCard } from './mail'
+import { MailCard, OrganizationCard, PasswordCard } from './mail'
 import { SourcesCard } from './sources'
 
 export default function Settings() {
@@ -43,6 +43,7 @@ export default function Settings() {
           <ModulesCard />
           <MailCard settings={settings} reload={settings.reload} onSaved={settings.set} />
           <OrganizationCard settings={settings} reload={settings.reload} onSaved={settings.set} />
+          <PasswordCard settings={settings} reload={settings.reload} onSaved={settings.set} />
         </div>
       )}
     </>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The Rigdepot Authors
 
-// Outgoing mail and the organisation's name: both are platform settings (/api/v1/settings), changed with the
+// Outgoing mail, the organisation's name and the shortest local password: all are platform settings (/api/v1/settings), changed with the
 // ETag last seen. The mail password is write-only: the page only knows whether one is set, and the field is
 // emptied after saving.
 
@@ -347,6 +347,79 @@ export function OrganizationCard(props: Props) {
             </button>
           </div>
           <p class="hint">{t('settings.org.hint')}</p>
+        </div>
+        <Fail error={error} />
+      </form>
+    </section>
+  )
+}
+
+/** The lengths an administrator can require; the contract allows nothing else. */
+const PASSWORD_LENGTHS = [8, 9, 10, 11, 12]
+
+export function PasswordCard(props: Props) {
+  const s = props.settings.data
+  const [length, setLength] = useState<number | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  const [busy, setBusy] = useState(false)
+  if (!s) {
+    return (
+      <section class="card pad">
+        <h3>{t('settings.password.title')}</h3>
+        {props.settings.state === 'failed' ? (
+          <LoadError error={props.settings.error} retry={props.reload} />
+        ) : (
+          <div aria-busy="true" style={{ minHeight: '60px' }} />
+        )}
+      </section>
+    )
+  }
+  const current = s.password?.min_length ?? 12
+  const value = length ?? current
+  const dirty = value !== current
+  const save = async (e: Event) => {
+    e.preventDefault()
+    if (!dirty) return
+    setBusy(true)
+    setError(null)
+    const out = await patch(s.etag, { password: { min_length: value } }).catch((err: unknown) => err)
+    setBusy(false)
+    if (out instanceof Error) {
+      setError(out)
+      if (out instanceof ApiError && out.status === 412) await props.reload()
+      return
+    }
+    setLength(null)
+    props.onSaved(out as Settings)
+    if (meta.value) meta.value = { ...meta.value, password_min_length: value }
+    toast(t('settings.saved'))
+  }
+  return (
+    <section class="card pad">
+      <h3>{t('settings.password.title')}</h3>
+      <form onSubmit={save} style={{ display: 'grid', gap: '10px' }}>
+        <div>
+          <label class="fl" for="s-password">
+            {t('settings.password.min')}
+          </label>
+          <div class="row" style={{ flexWrap: 'nowrap' }}>
+            <select
+              class="field"
+              id="s-password"
+              value={String(value)}
+              onChange={(e) => setLength(Number(e.currentTarget.value))}
+            >
+              {PASSWORD_LENGTHS.map((n) => (
+                <option key={n} value={String(n)}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <button type="submit" class="btn" disabled={busy || !dirty}>
+              {t('ui.save')}
+            </button>
+          </div>
+          <p class="hint">{t('settings.password.hint')}</p>
         </div>
         <Fail error={error} />
       </form>

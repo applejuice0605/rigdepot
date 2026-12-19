@@ -33,6 +33,7 @@ const meta: Schemas['ServerMeta'] = {
   api: 'v1',
   organization: 'Example Corp',
   setup_complete: true,
+  password_min_length: 12,
   default_locale: 'en',
   locales: ['en', 'zh-CN'],
   login_methods: [{ id: 'local', kind: 'local', name: 'Local account' }],

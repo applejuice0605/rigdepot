@@ -204,7 +204,7 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/SetupAdminRequest' }
-            example: { username: admin, display_name: Local administrator, password: '<placeholder: at least 12 characters>' }
+            example: { username: admin, display_name: Local administrator, password: '<placeholder: a long password>' }
       responses:
         '201':
           description: Created and signed in.
@@ -374,7 +374,7 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/AcceptInviteRequest' }
-            example: { username: ncolleague, display_name: New Colleague, password: '<placeholder: at least 12 characters>' }
+            example: { username: ncolleague, display_name: New Colleague, password: '<placeholder: a long password>' }
       responses:
         '201':
           description: The account exists and is signed in.
@@ -445,7 +445,7 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
-            example: { current_password: '<placeholder: current password>', new_password: '<placeholder: at least 12 characters>' }
+            example: { current_password: '<placeholder: current password>', new_password: '<placeholder: a long password>' }
       responses:
         '204': { description: Changed. }
         default: { $ref: '#/components/responses/Problem' }
