@@ -666,6 +666,7 @@ function startDB(empty: boolean) {
     sources: empty ? [] : seedSources(),
     settings: {
       organization: { name: 'Example Corp' },
+      password: { min_length: 12 },
       mail: {
         enabled: true,
         host: 'smtp.example.com',
@@ -1529,6 +1530,7 @@ const routes: [string, RegExp, Handler][] = [
       const { password, ...mail } = req.mail ?? {}
       db.settings = {
         organization: { ...db.settings.organization, ...req.organization },
+        password: { min_length: req.password?.min_length ?? db.settings.password?.min_length ?? 12 },
         mail: { ...db.settings.mail, ...mail, has_password: password ? true : db.settings.mail.has_password },
         etag: `"settings-${++settingsN}"`,
       }
@@ -1537,7 +1539,7 @@ const routes: [string, RegExp, Handler][] = [
           action: 'settings.update',
           action_label: 'Change settings',
           object: { kind: 'settings', id: 'platform', label: 'Platform settings' },
-          change: { fields: Object.keys({ ...req.organization, ...req.mail }) },
+          change: { fields: Object.keys({ ...req.organization, ...req.password, ...req.mail }) },
           result: 'ok',
         },
         who,

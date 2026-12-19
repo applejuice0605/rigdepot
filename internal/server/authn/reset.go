@@ -52,7 +52,11 @@ func (s *Service) ResetAdminPassword(ctx context.Context, username, password str
 	case !u.Admin || u.Status != access.StatusActive:
 		return access.User{}, ErrNotAdmin
 	}
-	if err := checkPassword("password", password, u.Username); err != nil {
+	minLen, err := s.effectiveMinPasswordLength(ctx)
+	if err != nil {
+		return access.User{}, err
+	}
+	if err := checkPassword("password", password, u.Username, minLen); err != nil {
 		return access.User{}, err
 	}
 	hash, err := s.hasher.hash(ctx, password)

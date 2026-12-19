@@ -58,6 +58,31 @@ func TestResetAdmin(t *testing.T) {
 	}
 }
 
+// reset-admin takes the minimum length from the platform setting.
+func TestResetAdminUsesTheConfiguredMinimum(t *testing.T) {
+	s := newOpsServer(t, nil)
+	s.createAdmin("admin")
+	reset := func(password string) (int, string) {
+		e, _, errOut := s.env()
+		e.stdin = strings.NewReader(password + "\n")
+		return runBounded(e, "reset-admin", "--password-stdin"), errOut.String()
+	}
+	if code, msg := reset("8-chars!"); code == exitOK || !strings.Contains(msg, "12 to 256") {
+		t.Fatalf("eight characters with the default of 12: %d %s", code, msg)
+	}
+	db, _, _ := s.open()
+	if _, err := db.ExecContext(context.Background(), `INSERT INTO settings (key, value, updated_at) VALUES (?, ?, 0)`, "password.min_length", "8"); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	if code, msg := reset("7-chars"); code == exitOK || !strings.Contains(msg, "8 to 256") {
+		t.Errorf("seven characters with a minimum of 8: %d %s", code, msg)
+	}
+	if code, msg := reset("8-chars!"); code != exitOK {
+		t.Errorf("eight characters with a minimum of 8: %d %s", code, msg)
+	}
+}
+
 func TestResetAdminFailures(t *testing.T) {
 	fresh := newOpsServer(t, nil) // started, no administrator yet
 	if code, _, stderr := fresh.run("reset-admin"); code != exitFailure || !strings.Contains(stderr, "no active platform administrator") {

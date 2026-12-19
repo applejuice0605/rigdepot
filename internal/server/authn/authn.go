@@ -134,16 +134,20 @@ type Options struct {
 	// BaseURL is the server's public address, for the callback addresses
 	// of identity sources and the pages a sign-in lands on.
 	BaseURL *url.URL
+	// MinPasswordLength returns the configured minimum local password length
+	// (8..12). When nil, MinPasswordLength (12) is used.
+	MinPasswordLength func(context.Context) (int, error)
 }
 
 // Service signs people in and keeps their sessions and access tokens.
 type Service struct {
-	db      *dbx.DB
-	access  *access.Service
-	audit   *audit.Log
-	devices DeviceTokens
-	hasher  *hasher
-	now     func() time.Time
+	db                *dbx.DB
+	access            *access.Service
+	audit             *audit.Log
+	devices           DeviceTokens
+	hasher            *hasher
+	minPasswordLength func(context.Context) (int, error)
+	now               func() time.Time
 
 	keys     *masterkey.Keyring
 	baseURL  *url.URL
@@ -168,7 +172,8 @@ func New(db *dbx.DB, o Options) *Service {
 	s := &Service{
 		db: db, access: o.Access, audit: o.Audit, devices: o.Devices,
 		hasher: newHasher(o.Hash, o.MaxConcurrentHashes), now: o.Now,
-		keys: o.Keys, baseURL: o.BaseURL, kindList: o.Sources, kinds: map[string]identity.Provider{},
+		minPasswordLength: o.MinPasswordLength,
+		keys:              o.Keys, baseURL: o.BaseURL, kindList: o.Sources, kinds: map[string]identity.Provider{},
 	}
 	for _, p := range o.Sources {
 		s.kinds[p.ID()] = p

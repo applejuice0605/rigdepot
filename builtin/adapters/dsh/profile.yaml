@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The Rigdepot Authors
+id: deepseek-harness
+name: DeepSeek Harness
+detect:
+  bins: [dsh]
+  dirs: ["{config}"]
+  version: { run: [dsh, --version], match: '(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)' }
+roots:
+  config: { env: DSH_HOME, default: "~/.dsh" }
+  agents: { env: DSH_AGENTS_HOME, default: "~/.agents" }
+verified:
+  version: "0.2.2-rc.5"
+  os: [darwin]
+  at: "2026-12-19"
+  how: >-
+    Verified on macOS arm64 with @deepseek-ai/dsh 0.2.2-rc.5 from npm (`dsh --version` printed
+    `0.2.2-rc.5`). In a temp dir T with `$T/dsh/skills/rgd-probe/SKILL.md` and
+    `$T/agents/skills/shared-probe/SKILL.md`, ran a Node script with
+    `HOME=$T DSH_HOME=$T/dsh DSH_AGENTS_HOME=$T/agents` that mounts the installed
+    @deepseek-ai/dsh-skill and @deepseek-ai/dsh-skill-filesystem plugins and calls
+    `ctx.skills.list()` and `get()`: it listed `rgd-probe` (source `user-dsh`) and `shared-probe`
+    (source `user-agents`) and returned both bodies. Both variables, their defaults `~/.dsh` and
+    `~/.agents`, and the `skills` directory read under each are documented in
+    https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/skill/skill-filesystem/README.md
+skills: { dir: "{config}/skills", layout: dir }
+alsoReads:
+  - { kind: skill, dir: "{agents}/skills" }

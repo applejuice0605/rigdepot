@@ -93,11 +93,23 @@ func TestToolAdaptersPage(t *testing.T) {
 			{"command", "", "", "skill"},
 			{"agent", "", "", "skill"},
 		},
+		"deepseek-harness": {
+			{"skill", "~/.dsh/skills/", "", ""},
+			{"mcp", "", "", "skill"},
+			{"command", "", "", "skill"},
+			{"agent", "", "", "skill"},
+		},
 		"opencode": {
 			{"skill", "~/.config/opencode/skills/", "", ""},
 			{"mcp", "~/.config/opencode/opencode.json", "mcp.servers", ""},
 			{"command", "~/.config/opencode/commands/", "", ""},
 			{"agent", "~/.config/opencode/agents/", "", ""},
+		},
+		"pi": {
+			{"skill", "~/.pi/agent/skills/", "", ""},
+			{"mcp", "", "", "skill"},
+			{"command", "", "", "skill"},
+			{"agent", "", "", "skill"},
 		},
 	}
 	if len(got) != len(want) {

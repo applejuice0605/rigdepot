@@ -9,7 +9,7 @@
 
 # Rigdepot
 
-Rigdepot 是一个面向使用 AI 编码 Agent 的软件团队的开源工具：它把团队的 Skill、MCP、工作流和 Agent 放在一个 Git 仓库里，装进每个人电脑上的 Claude Code、Codex 和 OpenCode，写入之前先给你看每一处改动，要撤销时能全部撤回。可选的自部署服务端再加上权限范围、个人密钥、评审、审计和反馈。
+Rigdepot 是一个面向使用 AI 编码 Agent 的软件团队的开源工具：它把团队的 Skill、MCP、工作流和 Agent 放在一个 Git 仓库里，装进每个人电脑上的 Claude Code、Codex、OpenCode、Pi 和 DeepSeek Harness，写入之前先给你看每一处改动，要撤销时能全部撤回。可选的自部署服务端再加上权限范围、个人密钥、评审、审计和反馈。
 
 <p align="center"><img src="docs/assets/demo.gif" alt="rgd sync --plan 列出要写进 Claude Code、Codex 和 OpenCode 的每一处，rgd sync 写入，rgd status 核对，rgd uninstall 全部撤回" width="900"></p>
 
@@ -115,7 +115,7 @@ M0（命令行）已经完成，M1（团队服务端）也几乎全部做好，�
 | --- | --- |
 | **不连服务端的 `rgd`** | 能用。`sync --repo`（Git 地址或本地路径）、`sync --plan`、带漂移检测和 `--diff` 的 `status`、`uninstall`、`check`、`doctor`、`enable` / `disable`、`flow next`、`config`、`completion`。0.2.0 起：`env list` / `env show`，看自己的环境地图（[docs/environments.zh-CN.md](docs/environments.zh-CN.md)）。 |
 | **连服务端的 `rgd`** | 能用。`login` / `logout`（在浏览器里确认确认码）、从服务端目录 `sync` 并上报安装结果、`secret`（个人密钥，按这台电脑封装）、`mcp run` / `serve` / `call`（启动 MCP 时填入密钥，以及把所有 MCP 合成一个的单一入口）、`feedback`。单一入口在 Claude Code 里能连上，Codex 能读回它的条目；OpenCode 还没有核对。 |
-| **AI 编码工具** | Claude Code、Codex、OpenCode，每个都在临时主目录里对着真实工具核对过（Claude Code 2.1.330、Codex 0.172.0、OpenCode 2.4.1，macOS arm64）。 |
+| **AI 编码工具** | Claude Code、Codex、OpenCode，每个都在临时主目录里对着真实工具核对过（Claude Code 2.1.330、Codex 0.172.0、OpenCode 2.4.1，macOS arm64）。Pi 和 DeepSeek Harness 能装 Skill、工作流和 Agent，暂不支持 MCP（Pi 1.5.2、DeepSeek Harness 0.2.2-rc.5，macOS）。 |
 | **资源类型** | Skill、MCP、工作流、Agent、知识库（一个 Git 目录，用每个人自己的权限拉取）。0.2.0 起：环境、服务器、数据库，汇总成一个生成的 Skill（环境地图）给 AI；绑定了测试、预发、生产环境的 MCP 给 AI 的工具更少（[docs/environments.zh-CN.md](docs/environments.zh-CN.md)）。 |
 | **检查规则** | 八条：密钥、危险命令、提示词注入、夹带 `.env`、个人路径、描述、资源之间的重叠、结构。0.2.0 起增加到十二条：再加环境凭据、环境引用、环境级别、Agent 自带的 frontmatter，危险命令一条还会抓破坏性 SQL 和对生产的写操作。服务端入库时跑的是同一套规则。全部规则见 [docs/checks.zh-CN.md](docs/checks.zh-CN.md)。 |
 | **`rgd-server`** | 能用：部署向导、本地账号、OIDC 和 GitLab 登录、邀请和开通申请、产品、成员和三种角色、访问令牌、定时拉取的资源仓库、带草稿、版本、发布和回滚的资源目录、以压缩包上传资源、在网页上登记 MCP、给 `rgd` 下发、个人密钥（加密存放，按设备封装）、问题反馈、站内和邮件通知、带哈希链的审计日志、平台设置、工具适配开关、HTTPS（证书文件或 ACME）、备份、运维命令、指标、在自己的地址上分发 `rgd`。 |
@@ -221,6 +221,8 @@ rgd status
 | Claude Code | 支持 | 支持 | 斜杠命令 | 子 Agent | 2.1.330 |
 | Codex | 支持 | 支持 | 降级为 Skill | 降级为 Skill | 0.172.0 |
 | OpenCode | 支持 | 支持 | 斜杠命令 | 子 Agent | 2.4.1 |
+| Pi | 支持 | — | 降级为 Skill | 降级为 Skill | 1.5.2 |
+| DeepSeek Harness | 支持 | — | 降级为 Skill | 降级为 Skill | 0.2.2-rc.5 |
 | Zcode、Kimi CLI、Gemini CLI | — | — | — | — | 计划中（M2） |
 
 每个工具的配置放在哪，以在真实工具上核对的结果为准，不照文档猜；每个适配器都记着核对时的版本、系统和日期。没有核对记录的工具，不往它里面写任何东西。工具不能原生接收的形态会降级成它能接收的（工作流变成 Skill），`rgd sync --plan` 会说出来。
