@@ -557,3 +557,24 @@ func TestTokenFormat(t *testing.T) {
 		t.Errorf("device token %q", dev)
 	}
 }
+
+// The configured minimum applies to new passwords only: lowering it accepts shorter ones, raising
+// it again locks nobody out.
+func TestConfiguredMinimumPasswordLength(t *testing.T) {
+	e := newEnv(t, nil)
+	ctx := context.Background()
+	minimum := 8
+	e.svc = authn.New(e.db, authn.Options{Access: e.access, Audit: e.audit, Hash: cheap, Now: e.clock.now,
+		MinPasswordLength: func(context.Context) (int, error) { return minimum, nil }})
+
+	c, _ := e.svc.Session(ctx, e.login(t, "admin", adminPassword).Token)
+	if err := e.svc.ChangePassword(ctx, c, adminPassword, "7-chars"); fieldOf(err) != "new_password:too_short" {
+		t.Fatalf("seven characters: %v", err)
+	}
+	e.user(t, "short", "8-chars!")
+	minimum = 12
+	e.login(t, "short", "8-chars!")
+	if err := e.svc.ChangePassword(ctx, c, adminPassword, "11-chars-ok"); fieldOf(err) != "new_password:too_short" {
+		t.Fatalf("eleven characters with a minimum of 12: %v", err)
+	}
+}

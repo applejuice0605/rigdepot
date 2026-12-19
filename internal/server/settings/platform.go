@@ -31,12 +31,20 @@ const (
 	SecurityStartTLS = "starttls" // anything else; no STARTTLS means nothing is sent
 )
 
+// Password minimum length bounds: 8 to 12, default 12.
+const (
+	PasswordMinLengthFloor   = 8
+	PasswordMinLengthDefault = 12
+	PasswordMinLengthCeiling = 12
+)
+
 // Platform is the platform settings as administrators see them. Secrets are
 // only "set" or "not set".
 type Platform struct {
-	OrganizationName string
-	Mail             Mail
-	MailPasswordSet  bool
+	OrganizationName  string
+	PasswordMinLength int
+	Mail              Mail
+	MailPasswordSet   bool
 	// ETag changes whenever any of the above does, the password included.
 	ETag string
 }
@@ -44,8 +52,9 @@ type Platform struct {
 // PlatformChange is a change of the platform settings. Nil fields stay as
 // they are.
 type PlatformChange struct {
-	OrganizationName *string
-	Mail             *MailChange
+	OrganizationName  *string
+	PasswordMinLength *int
+	Mail              *MailChange
 }
 
 // MailChange changes the mail server. Password is write-only: nil keeps it,
@@ -78,14 +87,21 @@ func (s *Service) Platform(ctx context.Context, actor audit.Actor) (Platform, er
 
 func (s *Service) platform(ctx context.Context, q dbx.Querier) (Platform, error) {
 	var p Platform
+	p.PasswordMinLength = PasswordMinLengthDefault
 	if _, err := getJSON(ctx, q, keyOrgName, &p.OrganizationName); err != nil {
 		return p, err
+	}
+	if _, err := getJSON(ctx, q, keyPasswordMinLength, &p.PasswordMinLength); err != nil {
+		return p, err
+	}
+	if p.PasswordMinLength < PasswordMinLengthFloor || p.PasswordMinLength > PasswordMinLengthCeiling {
+		p.PasswordMinLength = PasswordMinLengthDefault
 	}
 	if _, err := getJSON(ctx, q, keyMail, &p.Mail); err != nil {
 		return p, err
 	}
 	h := sha256.New()
-	for _, key := range []string{keyOrgName, keyMail, keyMailPassword} {
+	for _, key := range []string{keyOrgName, keyPasswordMinLength, keyMail, keyMailPassword} {
 		value, _, found, err := row(ctx, q, key)
 		if err != nil {
 			return p, err
@@ -138,6 +154,19 @@ func (s *Service) UpdatePlatform(ctx context.Context, actor audit.Actor, ifMatch
 			if name != cur.OrganizationName {
 				diff("organization.name", cur.OrganizationName, name)
 				if err := putJSON(ctx, tx, keyOrgName, name, actor, now); err != nil {
+					return err
+				}
+			}
+		}
+
+		if c.PasswordMinLength != nil {
+			n := *c.PasswordMinLength
+			if n < PasswordMinLengthFloor || n > PasswordMinLengthCeiling {
+				return &ValidationError{Field: "password.min_length", Code: "out_of_range"}
+			}
+			if n != cur.PasswordMinLength {
+				diff("password.min_length", cur.PasswordMinLength, n)
+				if err := putJSON(ctx, tx, keyPasswordMinLength, n, actor, now); err != nil {
 					return err
 				}
 			}
@@ -267,4 +296,17 @@ func (s *Service) OrganizationName(ctx context.Context) (string, error) {
 	var name string
 	_, err := getJSON(ctx, s.db, keyOrgName, &name)
 	return name, err
+}
+
+// PasswordMinLength is the configured minimum local password length (8..12, default 12).
+// Public: setup, invite and password-change forms read it before sign-in.
+func (s *Service) PasswordMinLength(ctx context.Context) (int, error) {
+	n := PasswordMinLengthDefault
+	if _, err := getJSON(ctx, s.db, keyPasswordMinLength, &n); err != nil {
+		return PasswordMinLengthDefault, err
+	}
+	if n < PasswordMinLengthFloor || n > PasswordMinLengthCeiling {
+		return PasswordMinLengthDefault, nil
+	}
+	return n, nil
 }

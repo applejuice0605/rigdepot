@@ -54,6 +54,10 @@ func platformSettings(p settings.Platform) httpapi.PlatformSettings {
 	var out httpapi.PlatformSettings
 	out.Etag = p.ETag
 	out.Organization.Name = p.OrganizationName
+	pwMin := p.PasswordMinLength
+	out.Password = &struct {
+		MinLength int `json:"min_length"`
+	}{MinLength: pwMin}
 	m := p.Mail
 	out.Mail = httpapi.MailSettings{Enabled: m.Enabled, HasPassword: p.MailPasswordSet}
 	if m.Host != "" {
@@ -104,6 +108,9 @@ func (s *settingsAPI) UpdateSettings(ctx context.Context, req httpapi.UpdateSett
 	var c settings.PlatformChange
 	if o := req.Body.Organization; o != nil {
 		c.OrganizationName = o.Name
+	}
+	if pw := req.Body.Password; pw != nil {
+		c.PasswordMinLength = pw.MinLength
 	}
 	if m := req.Body.Mail; m != nil {
 		c.Mail = &settings.MailChange{Enabled: m.Enabled, Host: m.Host, Port: m.Port, Username: m.Username, Password: m.Password}

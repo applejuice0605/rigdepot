@@ -87,7 +87,13 @@ func (a *App) openServices(ctx context.Context) error {
 	// Identity sources: the kinds compiled in (builtin/all/server registers
 	// them), their client secrets sealed with the master key.
 	a.authn = authn.New(a.db, authn.Options{Access: a.access, Audit: log, Devices: a.hooks.devices,
-		Keys: keys, Sources: a.identitySources, BaseURL: a.cfg.BaseURL})
+		Keys: keys, Sources: a.identitySources, BaseURL: a.cfg.BaseURL,
+		MinPasswordLength: func(ctx context.Context) (int, error) {
+			if a.settings == nil {
+				return authn.MinPasswordLength, nil
+			}
+			return a.settings.PasswordMinLength(ctx)
+		}})
 	if a.authnOps, err = authnapi.New(a.authn, authnapi.Options{
 		BaseURL: a.cfg.BaseURL, TrustedProxies: a.cfg.TrustedProxies, Log: a.log, Devices: a.devices,
 		Protected: []string{modhost.RoutePrefix}, SignInRate: a.signInRate,

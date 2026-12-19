@@ -238,7 +238,11 @@ type FirstAdmin struct {
 // the setup token and marks the step done (settings.CreateFirstAdmin).
 // StartSession signs it in after the commit.
 func (s *Service) CreateFirstAdmin(ctx context.Context, tx *dbx.Tx, a FirstAdmin) (access.User, error) {
-	if err := checkPassword("password", a.Password, strings.ToLower(a.Username)); err != nil {
+	minLen, err := s.effectiveMinPasswordLength(ctx)
+	if err != nil {
+		return access.User{}, err
+	}
+	if err := checkPassword("password", a.Password, strings.ToLower(a.Username), minLen); err != nil {
 		return access.User{}, err
 	}
 	hash, err := s.hasher.hash(ctx, a.Password)
@@ -258,7 +262,11 @@ func (s *Service) CreateFirstAdmin(ctx context.Context, tx *dbx.Tx, a FirstAdmin
 // password, and signs it in: access.AcceptInvite, the password and the
 // session in one transaction, so that a failure leaves the link usable.
 func (s *Service) AcceptInvite(ctx context.Context, inviteToken string, n access.NewAccount, password string) (SignedIn, error) {
-	if err := checkPassword("password", password, strings.ToLower(n.Username)); err != nil {
+	minLen, err := s.effectiveMinPasswordLength(ctx)
+	if err != nil {
+		return SignedIn{}, err
+	}
+	if err := checkPassword("password", password, strings.ToLower(n.Username), minLen); err != nil {
 		return SignedIn{}, err
 	}
 	// Hash before the transaction, which holds the write lock on SQLite.
@@ -312,7 +320,11 @@ func (s *Service) ChangePassword(ctx context.Context, c Caller, current, next st
 		_, err := s.audit.Record(ctx, audit.Entry{Actor: actor, Action: ActionPasswordChange, Object: object, Result: audit.ResultDenied, Reason: reasonLocked})
 		return refused(locked(wait), err)
 	}
-	if err := checkPassword("new_password", next, u.Username); err != nil {
+	minLen, err := s.effectiveMinPasswordLength(ctx)
+	if err != nil {
+		return err
+	}
+	if err := checkPassword("new_password", next, u.Username, minLen); err != nil {
 		return err
 	}
 	if len(current) > 4*MaxPasswordLength {

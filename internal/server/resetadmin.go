@@ -66,7 +66,10 @@ func runResetAdmin(ctx context.Context, e *env, args []string) int {
 	if err != nil {
 		return fail("%v", err)
 	}
-	svc := authn.New(db, authn.Options{Access: access.New(db, access.Options{Auditor: accessAuditor{log}}), Audit: log})
+	// The same minimum as everywhere else: the platform setting password.min_length.
+	minLength := settings.New(db, keys, log, settings.Options{}).PasswordMinLength
+	svc := authn.New(db, authn.Options{Access: access.New(db, access.Options{Auditor: accessAuditor{log}}), Audit: log,
+		MinPasswordLength: minLength})
 
 	if user == "" {
 		admins, err := svc.Admins(ctx)
@@ -109,8 +112,12 @@ func runResetAdmin(ctx context.Context, e *env, args []string) int {
 	case errors.Is(err, authn.ErrNotAdmin):
 		return fail("%q is not an active platform administrator", user)
 	case errors.As(err, &ae) && ae.Kind == authn.KindInvalid:
+		shortest, err := minLength(ctx)
+		if err != nil {
+			return fail("%v", err)
+		}
 		return fail("the password is not accepted (%v): it needs %d to %d characters and must not be the account name",
-			ae.Fields, authn.MinPasswordLength, authn.MaxPasswordLength)
+			ae.Fields, shortest, authn.MaxPasswordLength)
 	case err != nil:
 		return fail("%v", err)
 	}

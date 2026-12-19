@@ -60,6 +60,11 @@ func (m *metaAPI) GetMeta(ctx context.Context, _ httpapi.GetMetaRequestObject) (
 		return nil, err
 	}
 	out.SetupComplete = setup.Complete
+	pwMin, err := m.settings.PasswordMinLength(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out.PasswordMinLength = &pwMin
 	org, err := m.settings.OrganizationName(ctx)
 	if err != nil {
 		return nil, err
