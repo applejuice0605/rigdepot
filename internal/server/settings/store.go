@@ -72,7 +72,8 @@ func (e *ValidationError) Error() string { return fmt.Sprintf("settings: %s is %
 
 // The keys of the settings table.
 const (
-	keyOrgName      = "organization.name"
+	keyOrgName           = "organization.name"
+	keyPasswordMinLength = "password.min_length"
 	keyMail         = "mail"
 	keyMailPassword = "mail.password" // sealed
 	keyModules      = "modules.enabled"

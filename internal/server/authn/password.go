@@ -146,9 +146,12 @@ func (h *hasher) burn(ctx context.Context, password string) {
 	h.verify(ctx, h.dummy, password)
 }
 
-// checkPassword applies the rules for a new password: 12 to 256 characters
+// checkPassword applies the rules for a new password: minLen to 256 characters
 // of valid UTF-8, and not the account name.
-func checkPassword(field, password, username string) error {
+func checkPassword(field, password, username string, minLen int) error {
+	if minLen < 8 || minLen > MinPasswordLength {
+		minLen = MinPasswordLength
+	}
 	n := utf8.RuneCountInString(password)
 	var code string
 	switch {
@@ -156,7 +159,7 @@ func checkPassword(field, password, username string) error {
 		code = "invalid"
 	case n == 0:
 		code = "required"
-	case n < MinPasswordLength:
+	case n < minLen:
 		code = "too_short"
 	case n > MaxPasswordLength:
 		code = "too_long"
@@ -166,4 +169,11 @@ func checkPassword(field, password, username string) error {
 		return nil
 	}
 	return invalid(access.FieldError{Field: field, Code: code})
+}
+
+func (s *Service) effectiveMinPasswordLength(ctx context.Context) (int, error) {
+	if s.minPasswordLength == nil {
+		return MinPasswordLength, nil
+	}
+	return s.minPasswordLength(ctx)
 }

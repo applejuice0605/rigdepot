@@ -3359,6 +3359,7 @@ components:
         api: { type: string, enum: [v1] }
         organization: { type: string, description: 'The organisation''s display name, when set.' }
         setup_complete: { type: boolean, description: False until the first-run wizard is closed; the console then shows the wizard. }
+        password_min_length: { type: integer, minimum: 8, maximum: 12, description: Effective minimum length of local account passwords (default 12). }
         default_locale: { type: string, example: en }
         locales: { type: array, items: { type: string }, description: Languages the console and messages are available in. }
         login_methods:
@@ -3413,7 +3414,7 @@ components:
         username: { type: string, pattern: '^[a-z0-9][a-z0-9._-]{1,31}$' }
         display_name: { type: string, maxLength: 64 }
         email: { type: string, format: email }
-        password: { type: string, minLength: 12, maxLength: 256 }
+        password: { type: string, minLength: 8, maxLength: 256, description: Effective minimum is the platform setting password.min_length (default 12). }
 
     # ------------------------------------------------------------------ auth
     LoginRequest:
@@ -3435,7 +3436,7 @@ components:
       properties:
         username: { type: string, pattern: '^[a-z0-9][a-z0-9._-]{1,31}$' }
         display_name: { type: string, minLength: 1, maxLength: 64 }
-        password: { type: string, minLength: 12, maxLength: 256 }
+        password: { type: string, minLength: 8, maxLength: 256, description: Effective minimum is the platform setting password.min_length (default 12). }
 
     # -------------------------------------------------------------------- me
     Me:
@@ -3470,7 +3471,7 @@ components:
       required: [current_password, new_password]
       properties:
         current_password: { type: string, maxLength: 256 }
-        new_password: { type: string, minLength: 12, maxLength: 256 }
+        new_password: { type: string, minLength: 8, maxLength: 256, description: Effective minimum is the platform setting password.min_length (default 12). }
     Device:
       type: object
       required: [id, name, os, arch, cli_version, key_storage, current, created_at, last_seen_at, tools]
@@ -4809,6 +4810,11 @@ components:
           required: [name]
           properties:
             name: { type: string }
+        password:
+          type: object
+          required: [min_length]
+          properties:
+            min_length: { type: integer, minimum: 8, maximum: 12, description: Minimum length for new local account passwords (default 12). }
         mail: { $ref: '#/components/schemas/MailSettings' }
         etag: { $ref: '#/components/schemas/Etag' }
     MailSettings:
@@ -4829,6 +4835,10 @@ components:
           type: object
           properties:
             name: { type: string, maxLength: 64 }
+        password:
+          type: object
+          properties:
+            min_length: { type: integer, minimum: 8, maximum: 12 }
         mail:
           type: object
           properties:
